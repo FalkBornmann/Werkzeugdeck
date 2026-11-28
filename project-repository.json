@@ -2,5 +2,10 @@
   "mode": "monorepo",
   "repository": "FalkBornmann/Werkzeugdeck",
   "actionsEnabled": false,
-  "paidServicesAllowed": false
+  "paidServicesAllowed": false,
+  "formerOrganization": {
+    "name": "Werkzeugdeck",
+    "status": "deleted",
+    "deletedOn": "2026-11-28"
+  }
 }

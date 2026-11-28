@@ -4,7 +4,7 @@ Interaktive Werkzeuge zum Auswerten, Simulieren und Verstehen wissenschaftlicher
 
 **[Werkzeugdeck öffnen](https://werkzeugdeck.pages.dev/)**
 
-Alle Anwendungen, die Website und die gemeinsamen Grundlagen liegen in diesem öffentlichen Repository. Neue Werkzeuge bekommen einen passenden Themenordner. Es werden keine weiteren Tool-Repositories angelegt. Die bisherige GitHub-Organisation dient nur als Archiv.
+Alle Anwendungen, die Website und die gemeinsamen Grundlagen liegen in diesem öffentlichen Repository. Neue Werkzeuge bekommen einen passenden Themenordner. Es werden keine weiteren Tool-Repositories angelegt. Die frühere GitHub-Organisation und ihre zehn verbliebenen Archiv-Repositories wurden am 28. November 2026 nach bestätigter Sicherung gelöscht.
 
 | Fachgebiet | Werkzeug | Quellcode |
 | --- | --- | --- |

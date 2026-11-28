@@ -27,3 +27,8 @@ Jedes Tool enthält nun eine eigene `AGENTS.md`. Neue Anwendungen gehören aussc
 ## Umzug ins gemeinsame Repository am 28. November 2026
 
 Die oben dokumentierten Einzelrepository- und Organisationsregeln sind historische Beschreibungen. Aktuell gilt ausschließlich das gemeinsame Repository FalkBornmann/Werkzeugdeck. Neun Tool-Historien wurden ohne Umschreiben als Merge-Eltern übernommen; ihre Themenordner sind normale Bestandteile des gemeinsamen Checkouts. GitHub Actions ist deaktiviert. Die bisherigen Organisations-Repositories dienen nach erfolgreicher Prüfung als Archiv. Aktuelle Regeln: docs/GITHUB-ORGANISATION.md, docs/TOOLS.md und project-repository.json. Die Website-Adressen bleiben unverändert.
+
+
+## Organisationsarchiv am 28. November 2026 gelöscht
+
+Nach der vollständigen Übernahme und Prüfung bestätigte der Nutzer die endgültige Löschung der früheren Organisation Werkzeugdeck und ihrer zehn verbliebenen Archiv-Repositories. Die Organisation und alle zehn Repositories wurden anschließend als HTTP 404 geprüft; das persönliche gemeinsame Repository blieb erreichbar. Alte GitHub-Links dürfen damit entfallen. Lokale Sicherungen bleiben erhalten. Für neue Tools darf weder diese noch eine Ersatzorganisation angelegt werden. Die vorherigen Abschnitte dokumentieren historische Zwischenstände.

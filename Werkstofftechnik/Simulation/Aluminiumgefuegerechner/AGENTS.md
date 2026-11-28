@@ -4,7 +4,7 @@ Repository: https://github.com/FalkBornmann/Werkzeugdeck/tree/main/Werkstofftech
 
 # Werkzeugdeck Tool
 
-- Werkzeugdeck wird ausschließlich im gemeinsamen öffentlichen Repository `FalkBornmann/Werkzeugdeck` gepflegt. Neue Tools erhalten einen Themenordner und einen Eintrag in `tools.json`; keine neuen Tool-Repositories, Unter-Repositories oder Submodule anlegen. Verbindliche Konfiguration: `project-repository.json`. Ablauf: `docs/TOOLS.md` im Wurzelverzeichnis. Die Organisation `Werkzeugdeck` ist nur noch Archiv. Diese Regel gilt auch für die toolbezogenen AGENTS.md-Dateien.
+- Werkzeugdeck wird ausschließlich im gemeinsamen öffentlichen Repository `FalkBornmann/Werkzeugdeck` gepflegt. Neue Tools erhalten einen Themenordner und einen Eintrag in `tools.json`; keine neuen Tool-Repositories, Unter-Repositories oder Submodule anlegen. Verbindliche Konfiguration: `project-repository.json`. Ablauf: `docs/TOOLS.md` im Wurzelverzeichnis. Die frühere Organisation `Werkzeugdeck` wurde gelöscht und darf nicht neu angelegt werden. Diese Regel gilt auch für die toolbezogenen AGENTS.md-Dateien.
 
 - Microsoft Edge in diesem Projekt nicht verwenden, starten oder automatisieren. Keine Zugriffs- oder Genehmigungsanfragen für Microsoft Edge stellen; der Nutzer lehnt diese grundsätzlich ab. Dies gilt auch für einen Edge-Start über Playwright, `msedge.exe` oder `EIS_BROWSER`. Für Browserprüfungen den In-App-Browser oder einen eigenständigen Chromium-Testbrowser verwenden. Wenn keine erlaubte Alternative verfügbar ist, die Einschränkung benennen und die übrigen Prüfungen fortsetzen, ohne erneut Edge-Zugriff anzufragen.
 

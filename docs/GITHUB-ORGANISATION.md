@@ -1,4 +1,4 @@
-# Gemeinsames Repository und Organisationsarchiv
+# Gemeinsames Repository und gelöschte Organisation
 
 ## Aktiver Aufbau seit 28. November 2026
 
@@ -6,11 +6,15 @@ Verbindliches Entwicklungsziel: [FalkBornmann/Werkzeugdeck](https://github.com/F
 
 AGENTS.md und templates/tool-AGENTS.md enthalten die Regeln; jedes neue Tool übernimmt sie in seine eigene AGENTS.md. Katalog und Build prüfen das gemeinsame Repository und sichere, eindeutige Quellordner. Die Veröffentlichung verwendet keine entfernten Tool-Klone oder getrennten Revisionspins mehr.
 
-## Was mit der Organisation passiert
+## Organisation am 28. November 2026 gelöscht
 
-Die Organisation [Werkzeugdeck](https://github.com/Werkzeugdeck) bleibt im kostenlosen Tarif als historisches Archiv erhalten. Die bisherigen Tool-Repositories werden nach dem geprüften Umzug mit einem Weiterleitungshinweis versehen und archiviert; ihre Originalhistorien und alten Links bleiben erreichbar. Das bisherige Website-Repository wird unter Erhalt seiner Repository-ID und Historie in das persönliche Konto zurückübertragen und Werkzeugdeck genannt. Die Organisationsprofilseite verweist auf den neuen Entwicklungsort.
+Nach dem geprüften Umzug hat der Nutzer die endgültige Löschung der Organisation Werkzeugdeck einschließlich ihrer zehn verbliebenen Repositories ausdrücklich bestätigt. Die Organisation, die neun alten Tool-Repositories und das Organisationsprofil-Repository .github wurden gelöscht. Ihre öffentlichen API-Adressen antworteten anschließend mit HTTP 404. Das gemeinsame Repository FalkBornmann/Werkzeugdeck blieb unter seiner ursprünglichen Repository-ID 1449233459 öffentlich erreichbar.
 
-Die Organisation wird nicht gelöscht. Ein Löschen würde historische Verweise und Weiterleitungen gefährden und benötigt einen ausdrücklichen separaten Auftrag. Für neue Entwicklung wird die Organisation nicht mehr verwendet. GitHub Actions wurde in allen bisherigen Repositories deaktiviert und bleibt auch im persönlichen Ziel-Repository deaktiviert.
+Die frühere Organisation darf nicht neu angelegt werden. Neue Anwendungen gehören ausschließlich als Themenordner in das gemeinsame persönliche Repository. Die alten Organisations- und Repository-Adressen können nicht mehr als dauerhafte Verweise verwendet werden. Der Nutzer hat diesen Verlust alter Links vor der Löschung ausdrücklich akzeptiert.
+
+Vor der Löschung wurden die unabhängige statische Cloudflare-Veröffentlichung und die Übernahme aller neun ursprünglichen Tool-Hauptzweige geprüft. In den alten Repositories bestanden keine zusätzlichen Releases, Tags, offenen Vorgänge oder GitHub-Pages-Websites. Lokale geprüfte Git-Bundles und die bisherigen Git-Metadaten unter Archiv/Monorepo-2026-11-28/ bleiben erhalten. Die öffentlichen Werkzeugdeck-Adressen unter werkzeugdeck.pages.dev ändern sich nicht.
+
+GitHub Actions bleibt im gemeinsamen persönlichen Repository deaktiviert. Es werden keine neue Organisation, Ersatz-Repositories oder kostenpflichtigen Dienste eingerichtet.
 
 ## Verbindliche Kostenregel: 0 USD Zusatzkosten
 
