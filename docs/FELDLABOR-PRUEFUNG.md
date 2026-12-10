@@ -1,0 +1,48 @@
+# 2D-Feldlabor: Prüfung und Veröffentlichung
+
+Anwendung: https://werkzeugdeck.pages.dev/tools/feldlabor/
+
+Anwendungscode: `ed394558ae4a1f1a64829582c12c38ae6148692c` im gemeinsamen Repository `FalkBornmann/Werkzeugdeck`.
+
+## Lokale Prüfung
+
+- 49 Modell- und Repositorytests bestanden; gemeinsamer statischer Build bestanden.
+- Referenzen für Elektrostatik und Wärme: ebene Platte, Ringkondensator, Wärmeübergang, vorgegebene Flüsse, Volumenquellen, Bilanzen und Netzkonvergenz.
+- Mechanik: Zug- und Schub-Patchtests, ebener Spannungs-/Dehnungszustand einschließlich σz, Kraft-/Momentenbilanzen, Starrkörperprüfung und Materialgrenzen.
+- CFD: exaktes Poiseuille-Profil und linearer Druckverlust, Druckreferenzinvarianz, Stokes-Grenzfall, stagnierendes Fluid, Hindernis-Haftbedingung, globale Massenbilanz und Modellgrenzen.
+- Projektmigration von Version 1 und Vektor-/Grafikexporte geprüft.
+
+## Browserprüfung des Vorschau-Builds
+
+Durchgeführt im In-App-Browser, ohne Microsoft Edge. Die lokale Playwright-Suite konnte wegen blockiertem Loopback-Zugriff beziehungsweise Browserstart nicht laufen. Stattdessen wurden die folgenden Prüfungen an der tatsächlichen Cloudflare-Vorschau ausgeführt; die vorbereitete lokale Suite wird dadurch nicht als erfolgreich ausgeführt ausgewiesen.
+
+| Prüfung | Beobachtung |
+| --- | --- |
+| Alle zehn Tool-Einstiege, Desktop 1440 px und Mobil 390 px | 20 Prüfungen bestanden: gemeinsame CSS-Datei tatsächlich geladen, korrekte Fachfarbe, Symbolgröße jeweils 22 × 22 px, `fill: none`, kein horizontaler Überlauf |
+| Elektrostatik-Platte | 0 bis 100 V; erwartete Randladungen und Bilanz |
+| Wärmeübergang | 55,556 bis 100 °C; Wärmezufuhr und Abgabe jeweils 0,53333 W |
+| Zugplatte | Von-Mises-Spannung 1 MPa, Lagerreaktion −600 N in x |
+| Kanalströmung | Maximalgeschwindigkeit 0,002 m/s, Re = 13,333, Druckverlust 7,2·10⁻⁵ Pa |
+| CFD-Netzvergleich | 32 → 128 Dreiecke; Druckänderung 3,765·10⁻¹⁴ Pa und Vektoränderung 4,582·10⁻¹² m/s an gemeinsamen Knoten |
+| Mobile Bedienung | Mechanik und CFD bei 390 px neu berechnet; kein horizontaler Überlauf; Grafik und Punktabfrage kontrolliert |
+| SVG-Import | Rechteck und einzelner geschlossener Kurvenpfad mit Gruppentransformation; 2 Konturen, 100 × 60 mm; importierte Geometrie vernetzt und berechnet |
+| ASCII-DXF | Geschlossene LWPOLYLINE erkannt; 1 Kontur, 100 × 60 mm |
+| Projektrundlauf | Gespeichertes Version-2-Projekt nach zwischenzeitlichem Modellwechsel wieder geöffnet und neu berechnet; vier unabhängige Randbedingungssätze erhalten |
+| SVG-Download | Datei heruntergeladen; echte Polygone und Text, keine Rastereinbettung, korrekte Geschwindigkeitseinheit |
+| PNG-Download | Gültige PNG-Signatur, 1440 × 900 px |
+| CSV-Download | Druck und vollständige P2-Geschwindigkeitsdaten einschließlich Kantenmitten vorhanden |
+| Browserkonsole | Keine Fehler bei den abschließenden Feldlabor-Prüfungen |
+
+## Cloudflare Pages
+
+- Bestehendes Projekt: `werkzeugdeck`, weiterhin ohne Git-Verbindung.
+- Vorschau: `b80f47d6-5cc4-4b79-a964-3b0b34a1970f`, Alias `feldlabor-pruefung.werkzeugdeck.pages.dev`.
+- Produktion: `7a444665-c7db-497f-afc9-2593ef608c11`.
+- Vollständiger geprüfter statischer Build: 247 Dateien, 294.980.241 Bytes insgesamt; größte Datei 15.127.688 Bytes. Damit unter 20.000 Dateien und 25 MiB pro Datei.
+- Vorschau vor Produktionsupload geprüft. Anschließend identischen Build hochgeladen; Cloudflare meldete jeweils 247/247 Dateien und erfolgreiche Veröffentlichung.
+- Öffentliche Produktionsadresse nach Veröffentlichung geöffnet; Mechanik und CFD dort erneut erfolgreich durchgerechnet.
+- Keine Actions, Workflows, kostenpflichtigen Funktionen, neuen Dienste oder Zahlungsänderungen aktiviert. Keine Tool-Offlinepakete oder neuen Einträge im Downloadkatalog erzeugt.
+
+## Aussagegrenzen
+
+Die Prüfung bestätigt die genannten Referenzfälle und beobachteten Bedienwege, keine allgemeine Zertifizierung beliebiger Geometrien. Mechanik bleibt linear elastisch bei kleinen Verformungen. CFD bleibt stationär, inkompressibel und laminar im angegebenen Reynolds-Bereich; lokale Divergenz und Netzabhängigkeit sind weiterhin zu prüfen. Konturen dürfen sich in dieser Version weder schneiden noch berühren.
