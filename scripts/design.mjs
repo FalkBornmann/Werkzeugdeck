@@ -1,4 +1,5 @@
 export const themes = {
+  feldsimulation: {dark:'#243e50', accent:'#386f86', light:'#edf3f7'},
   waermeuebertragung: {dark:'#4b3030', accent:'#955137', light:'#f8eee4'},
   elektrochemie: {dark:'#163e50', accent:'#176b8b', light:'#edf5fa'},
   stofftransport: {dark:'#193e35', accent:'#24745d', light:'#edf5ee'},

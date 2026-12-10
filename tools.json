@@ -6,6 +6,11 @@
   },
   "domains": [
     {
+      "id": "feldsimulation",
+      "title": "Feldsimulation",
+      "description": "Ebene Geometrien zeichnen und elektrische, thermische, mechanische und Strömungsfelder mit nachvollziehbaren Modellen untersuchen."
+    },
+    {
       "id": "elektrochemie",
       "title": "Elektrochemie",
       "description": "Elektrische Messungen verstehen und elektrochemische Daten auswerten."
@@ -517,6 +522,20 @@
         "analysis.js",
         "time-axis.js"
       ],
+      "aliases": []
+    },
+    {
+      "id": "feldlabor",
+      "title": "2D-Feldlabor",
+      "status": "available",
+      "description": "Eigene 2D-Konturen zeichnen oder aus SVG/DXF übernehmen: Elektrostatik, Wärmeleitung, mechanische Spannungen und stationäre laminare Luftströmung unabhängig berechnen.",
+      "domains": ["feldsimulation", "waermeuebertragung", "werkstofftechnik"],
+      "activity": "simulation",
+      "collections": [],
+      "tags": ["FEM", "CFD", "2D", "Elektrostatik", "Wärmeleitung", "Wärmeübergang", "Mechanik", "Spannungen", "Luftströmung", "Navier-Stokes", "Zeichenfläche", "SVG", "DXF", "Randbedingungen"],
+      "repository": "FalkBornmann/Werkzeugdeck",
+      "sourceDirectory": "Simulation/Feldlabor",
+      "assets": ["index.html", "style.css", "tool-theme.css", "app.js", "project.js", "geometry.js", "imports.js", "solver.js", "linalg.js", "mechanics.js", "flow.js", "results.js", "worker.js", "render.js", "export-menu.js", "earcut.js", "earcut-LICENSE.txt"],
       "aliases": []
     }
   ]

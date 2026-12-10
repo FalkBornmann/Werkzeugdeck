@@ -1,3 +1,4 @@
+import {fieldTheory,fieldHeatChapter,mechanicsChapter} from './feldtheory.mjs';
 export const theory = {
   waermeuebertragung: {
     updated:'19. November 2026',
@@ -251,6 +252,11 @@ export const theory = {
     ]
   }
 };
+theory.feldsimulation=fieldTheory;
+theory.waermeuebertragung.sources.push(fieldTheory.sources.find(source=>source.id==='femm-fields'));
+theory.waermeuebertragung.chapters.push(fieldHeatChapter);
+theory.werkstofftechnik.sources.push(fieldTheory.sources.find(source=>source.id==='freefem-elasticity'));
+theory.werkstofftechnik.chapters.push(mechanicsChapter);
 
 // Aluminium: freie Lehrkinetik und separate Literaturdaten bewusst trennen.
 theory.werkstofftechnik.sources.push({id:'al-age-reference',title:'He et al. (2019) · Auslagern von 6082',url:'https://doi.org/10.3390/met9020173',role:'Originalversuche: Lösungsglühen 545 °C / 50 min, Wasserabschrecken, Auslagern 175 °C. Vier im Text angegebene HV-Werte werden separat dargestellt; keine Kalibrierung der Prozesssimulation.'},{id:'al-hydro',title:'Hydro · Alloy 6082',url:'https://www.hydro.com/globalassets/01-products--services/extruded-profiles/americas/ena-resources/alloy-data-sheets/hydro_2019_data_sheet_6082_revise_1.pdf',role:'Zusammensetzung, Lieferzustände und typische Wärmeleitfähigkeit; keine Ausscheidungskinetik.'});

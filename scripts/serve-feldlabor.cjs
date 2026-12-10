@@ -1,0 +1,5 @@
+const http=require('node:http'),fs=require('node:fs/promises'),path=require('node:path');
+const root=path.resolve(__dirname,'../dist'),port=Number(process.env.FELDLABOR_PORT||8898);
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.txt':'text/plain; charset=utf-8','.svg':'image/svg+xml','.gz':'application/gzip'};
+const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://127.0.0.1'),pathname=decodeURIComponent(url.pathname),file=path.resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));if(file!==root&&!file.startsWith(root+path.sep)){res.writeHead(403);res.end();return;}const content=await fs.readFile(file);res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.setHeader('X-Content-Type-Options','nosniff');res.end(content);}catch{res.writeHead(404);res.end('Nicht gefunden. Zuerst node scripts/build.mjs ausführen.');}});
+server.listen(port,'127.0.0.1',()=>console.log(`Feldlabor: http://127.0.0.1:${port}/tools/feldlabor/`));

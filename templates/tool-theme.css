@@ -1,4 +1,5 @@
 :root {--topic-dark:#193e35;--topic-accent:#24745d;--topic-light:#edf5ee;--topic-sand:#dbac6b}
+[data-domain="feldsimulation"] {--topic-dark:#243e50;--topic-accent:#386f86;--topic-light:#edf3f7}
 [data-domain="elektrochemie"] {--topic-dark:#163e50;--topic-accent:#176b8b;--topic-light:#edf5fa}
 [data-domain="stofftransport"] {--topic-dark:#193e35;--topic-accent:#24745d;--topic-light:#edf5ee}
 [data-domain="beschichtungen"] {--topic-dark:#4a3455;--topic-accent:#77508c;--topic-light:#f4eff7}

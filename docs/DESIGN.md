@@ -4,6 +4,7 @@
 
 | Fachgebiet | Dunkler Kopfbereich | Akzent | Heller Hintergrund |
 | --- | --- | --- | --- |
+| Feldsimulation | #243e50 | #386f86 | #edf3f7 |
 | Elektrochemie | #163e50 | #176b8b | #edf5fa |
 | Wärmeübertragung | #4b3030 | #955137 | #f8eee4 |
 | Stofftransport | #193e35 | #24745d | #edf5ee |

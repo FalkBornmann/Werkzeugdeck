@@ -1,0 +1,59 @@
+export const FORMAT = 'werkzeugdeck-feldlabor';
+export const clone = value => structuredClone(value);
+export const modes = {heat:{title:'Wärmeleitung',unit:'°C',gradientUnit:'W/m²',coefficient:'Wärmeleitfähigkeit k (W/(m K))',scalarLabel:'T (°C)',gradientLabel:'|j| (W/m²)'},electrostatic:{title:'Elektrostatik',unit:'V',gradientUnit:'V/m',coefficient:'Relative Permittivität εr',scalarLabel:'φ (V)',gradientLabel:'|E| (V/m)'},mechanics:{title:'Mechanische Spannungen',unit:'mm',gradientUnit:'MPa',coefficient:'Elastizitätsmodul E (GPa)',scalarLabel:'|u| (mm)',gradientLabel:'σᵥ (MPa)'},flow:{title:'Luftströmung (CFD)',unit:'Pa',gradientUnit:'m/s',coefficient:'Dynamische Viskosität μ (Pa s)',scalarLabel:'p (Pa)',gradientLabel:'|v| (m/s)'}};
+export const insulated = () => ({type:'insulated',value:0,ambient:20});
+export const defaultBoundary=mode=>mode==='mechanics'?{type:'free',value:0,x:0,y:0}:mode==='flow'?{type:'wall',value:0,x:0,y:0,profile:'constant'}:insulated();
+export function region(id, name, role, points) {
+  return {id,name,role,points,k:1,epsilonR:1,young:70e9,poisson:.3,bodyX:0,bodyY:0,source:{heat:0,electrostatic:0},boundaries:Object.fromEntries(Object.keys(modes).map(m=>[m,points.map(()=>defaultBoundary(m))]))};
+}
+export function example(kind='plate') {
+  const outer=region('domain','Rechengebiet','domain',[[0,0],[.1,0],[.1,.06],[0,.06]]);
+  outer.boundaries.heat[1]={type:'value',value:20};outer.boundaries.heat[3]={type:'value',value:100};
+  outer.boundaries.electrostatic[1]={type:'value',value:0};outer.boundaries.electrostatic[3]={type:'value',value:100};
+  const p={format:FORMAT,version:2,title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,mechanics:{assumption:'plane-stress'},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes'},regions:[outer]};
+  if(kind==='inclusion') {
+    p.title='Dielektrischer Innenbereich';
+    const r=region('insert','Innenmaterial','material',[[.035,.015],[.065,.015],[.065,.045],[.035,.045]]);r.epsilonR=4;r.k=10;p.regions.push(r);
+  }
+  if(kind==='convection') {
+    p.mode='heat';p.title='Platte mit Wärmeübergang';outer.k=2;
+    outer.boundaries.heat[1]={type:'convection',value:25,ambient:20};
+  }
+  if(kind==='hole') {
+    p.title='Rechengebiet mit Ausschnitt';
+    p.regions.push(region('cutout','Ausschnitt','void',Array.from({length:24},(_,i)=>[.05+.012*Math.cos(2*Math.PI*i/24),.03+.012*Math.sin(2*Math.PI*i/24)])));
+  }
+  if(kind==='tension'){
+    p.mode='mechanics';p.title='Zugplatte · 1 MPa Flächenlast';
+    outer.boundaries.mechanics[3]={type:'roller-x',x:0,y:0,value:0};outer.boundaries.mechanics[0]={type:'roller-y',x:0,y:0,value:0};outer.boundaries.mechanics[1]={type:'traction',x:1e6,y:0,value:0};
+  }
+  if(kind==='channel'||kind==='obstacle'){
+    p.mode='flow';p.title=kind==='channel'?'Laminare Kanalströmung':'Langsame Umströmung eines Hindernisses';p.refinement=2;
+    outer.points=[[0,0],[.1,0],[.1,.02],[0,.02]];
+    outer.boundaries.flow[3]={type:'inlet',x:.002,y:0,value:0,profile:'parabolic'};outer.boundaries.flow[1]={type:'outlet',value:0,x:0,y:0,profile:'constant'};
+    if(kind==='obstacle'){p.refinement=1;p.regions.push(region('obstacle','Festes Hindernis','void',Array.from({length:16},(_,i)=>[.04+.003*Math.cos(i*Math.PI/8),.01+.003*Math.sin(i*Math.PI/8)])));}
+  }
+  return p;
+}
+export function readProject(text) {
+  if(text.length>2000000)throw new Error('Projektdatei ist größer als 2 MB.');
+  let p;try{p=JSON.parse(text);}catch{throw new Error('Keine gültige JSON-Projektdatei.');}
+  if(p?.format!==FORMAT||![1,2].includes(p.version))throw new Error('Unbekanntes Projektformat oder unbekannte Version.');
+  if(!Object.hasOwn(modes,p.mode))throw new Error('Unbekanntes Physikmodul.');
+  if(!Array.isArray(p.regions)||p.regions.length<1||p.regions.length>20)throw new Error('Es werden 1 bis 20 Bereiche unterstützt.');
+  // Whitelist the schema; never retain executable markup or unrecognized settings.
+  const clean={format:FORMAT,version:2,title:String(p.title||'2D-Projekt').slice(0,120),mode:p.mode,depth:p.depth,refinement:p.refinement,mechanics:{assumption:p.mechanics?.assumption??'plane-stress'},flow:{density:p.flow?.density??1.2,viscosity:p.flow?.viscosity??1.8e-5,model:p.flow?.model??'navier-stokes'},regions:p.regions.map(r=>{
+    if(!Array.isArray(r.points)||r.points.length<3||r.points.length>400)throw new Error('Jede Kontur benötigt 3 bis 400 Punkte.');
+    if(r.points.some(a=>!Array.isArray(a)||a.length!==2))throw new Error('Konturpunkte benötigen genau zwei Koordinaten.');
+    const out=region(String(r.id),String(r.name||'Bereich').slice(0,80),r.role,r.points.map(a=>Array.isArray(a)?[a[0],a[1]]:[]));
+    out.k=r.k;out.epsilonR=r.epsilonR;out.source={heat:r.source?.heat,electrostatic:r.source?.electrostatic};
+    out.young=r.young??70e9;out.poisson=r.poisson??.3;out.bodyX=r.bodyX??0;out.bodyY=r.bodyY??0;
+    for(const mode of Object.keys(modes)) {
+      if(p.version===1&&['mechanics','flow'].includes(mode))continue;
+      if(!Array.isArray(r.boundaries?.[mode])||r.boundaries[mode].length!==out.points.length)throw new Error('Randbedingungen passen nicht zur Kontur.');
+      out.boundaries[mode]=r.boundaries[mode].map(b=>({type:b?.type,value:b?.value??0,ambient:b?.ambient??20,x:b?.x??0,y:b?.y??0,profile:b?.profile??'constant'}));
+    }
+    return out;
+  })};
+  return clean;
+}
