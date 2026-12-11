@@ -1,16 +1,13 @@
 import {meshProject,signedArea,bounds} from './geometry.js';
-import {matrix,add,reduceSystem,gmres,triangle,multiply,norm} from './linalg.js';
-const quadrature=[[[1/3,1/3,1/3],.225],...[[.05971587178977,.470142064105115,.470142064105115],[.470142064105115,.05971587178977,.470142064105115],[.470142064105115,.470142064105115,.05971587178977]].map(l=>[l,.132394152788506]),...[[.797426985353087,.101286507323456,.101286507323456],[.101286507323456,.797426985353087,.101286507323456],[.101286507323456,.101286507323456,.797426985353087]].map(l=>[l,.125939180544827])];
-export function quadraticBasis(l,g){
-  const N=l.map(v=>v*(2*v-1)),grad=l.map((v,i)=>g[i].map(a=>(4*v-1)*a));
-  for(const [i,j] of [[0,1],[1,2],[2,0]]){N.push(4*l[i]*l[j]);grad.push([0,1].map(d=>4*(l[i]*g[j][d]+l[j]*g[i][d])));}return {N,grad};
-}
+import {matrix,add,reduceSystem,gmres,triangle,multiply,norm,blockPreconditioner} from './linalg.js';
+import {quadrature,quadraticBasis} from './elements.js';
+export {quadraticBasis} from './elements.js';
 export function solveFlow(p,progress=()=>{}){
   if(p.regions.some(r=>r.role==='material'))throw new Error('Strömung: Innenmaterialien bitte in Ausschnitte umstellen. Ausschnitte sind undurchströmte Hindernisse.');
   progress('Taylor-Hood-Strömungsnetz erzeugen');const mesh=meshProject(p),np=mesh.points.length,velocityPoints=mesh.points.map(pt=>pt.slice()),mids=new Map(),key=(a,b)=>a<b?`${a}:${b}`:`${b}:${a}`;
   const mid=(a,b)=>{const k=key(a,b);if(!mids.has(k)){mids.set(k,velocityPoints.length);velocityPoints.push([(mesh.points[a][0]+mesh.points[b][0])/2,(mesh.points[a][1]+mesh.points[b][1])/2]);}return mids.get(k);};
   const velocityCells=mesh.triangles.map(t=>{const [a,b,c]=t.nodes;return [a,b,c,mid(a,b),mid(b,c),mid(c,a)];}),nv=velocityPoints.length,offset=2*nv,size=offset+np;
-  if(size>4500)throw new Error('Strömung: diese Netzstufe überschreitet 4.500 Freiheitsgrade. Kleinere Netzstufe oder einfachere Kontur wählen.');
+  if(size>9000)throw new Error('Strömung: diese Netzstufe überschreitet 9.000 Freiheitsgrade. Größere Elementgröße oder einfachere Kontur wählen.');
   const regions=new Map(p.regions.map(r=>[r.id,r])),L=mesh.scale,mu=p.flow.viscosity,rho=p.flow.density,bcList=mesh.boundaries.map(e=>({...e,bc:regions.get(e.region).boundaries.flow[e.edge]})),outlets=bcList.filter(e=>e.bc.type==='outlet'),pressureReference=outlets[0]?.bc.value||0;
   const inletSpeed=Math.max(0,...bcList.filter(e=>e.bc.type==='inlet').map(e=>Math.hypot(e.bc.x,e.bc.y))),pressureRange=Math.max(0,...outlets.map(e=>Math.abs(e.bc.value-pressureReference))),U=Math.max(inletSpeed,pressureRange*L/mu,1e-6),P=mu*U/L,Re=rho*U*L/mu;
   const inletRe=rho*inletSpeed*L/mu,limit=p.flow.model==='stokes'?1:100;
@@ -38,7 +35,7 @@ export function solveFlow(p,progress=()=>{}){
     progress(`Strömung lösen · ${nonlinear?'Picard-Schritt '+(outer+1):'Stokes'} (${size} Freiheitsgrade)`);const A=assemble(current,nonlinear&&outer>0),reduced=reduceSystem(A,rhs,fixed),diag=new Float64Array(reduced.rows.length);
     const velocityDiag=Float64Array.from(A,(row,i)=>i<offset?Math.max(Math.abs(row.get(i)||0),1e-12):1);
     for(let i=0;i<reduced.free.length;i++){const original=reduced.free[i];diag[i]=original<offset?velocityDiag[original]:[...A[original]].reduce((s,[j,v])=>s+(j<offset&&!fixed.has(j)?v*v/velocityDiag[j]:0),0);}
-    const sol=gmres(reduced.rows,reduced.rhs,diag,{initial:Float64Array.from(reduced.free,i=>current[i]),tolerance:1e-12,restart:Math.min(160,reduced.rows.length)}),next=reduced.expand(sol.x);iterations+=sol.iterations;relativeResidual=sol.relative;nonlinearIterations=outer+1;
+    const split=reduced.free.filter(i=>i<offset).length,preconditioner=blockPreconditioner(reduced.rows,split),sol=gmres(reduced.rows,reduced.rhs,diag,{initial:Float64Array.from(reduced.free,i=>current[i]),tolerance:1e-13,restart:Math.min(80,reduced.rows.length),preconditioner}),next=reduced.expand(sol.x);iterations+=sol.iterations;relativeResidual=sol.relative;nonlinearIterations=outer+1;
     let delta=0,maximum=0;for(let i=0;i<offset;i++){delta=Math.max(delta,Math.abs(next[i]-current[i]));maximum=Math.max(maximum,Math.abs(next[i]));}change=delta/Math.max(maximum,1e-12);
     if(!nonlinear||(outer>0&&change<2e-7)){current=Float64Array.from(next);converged=true;break;}
     for(let i=0;i<size;i++)current[i]=outer===0?next[i]:.7*next[i]+.3*current[i];

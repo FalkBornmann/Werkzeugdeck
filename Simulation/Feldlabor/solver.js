@@ -1,10 +1,12 @@
 import {meshProject} from './geometry.js';
-import {solveMechanics} from './mechanics.js';
+import {solveMechanics,mechanicsFieldAt} from './mechanics.js';
 import {solveFlow,quadraticBasis} from './flow.js';
 import {triangle} from './linalg.js';
 export const EPS0=8.8541878128e-12;
 function finite(v,label){if(!Number.isFinite(v))throw new Error(`${label}: endlicher Zahlenwert erforderlich.`);}
 export function validatePhysics(p) {
+  if(![1,2].includes(p.mechanics?.order??1))throw new Error('Mechanik: Elementordnung muss 1 oder 2 sein.');
+  if(p.meshing){const m=p.meshing;if(!['quality','uniform'].includes(m.mode)||!Number.isFinite(m.size)||m.size<0||m.size>10000||!Number.isFinite(m.minAngle)||m.minAngle<5||m.minAngle>30||!Array.isArray(m.local)||m.local.length>40)throw new Error('Ungültige Netzparameter: Größe ≥ 0 m, Zielwinkel 5 bis 30°.');for(const rule of m.local)if(!Number.isFinite(rule.size)||rule.size<1e-10||rule.size>10000||!Number.isFinite(rule.distance)||rule.distance<=0||rule.distance>10000)throw new Error('Lokale Netzgröße und Übergangsweite müssen positiv sein.');}
   if(!['heat','electrostatic','mechanics','flow'].includes(p.mode))throw new Error('Unbekanntes Physikmodul.');
   finite(p.depth,'Modelltiefe');if(p.depth<1e-9||p.depth>1000)throw new Error('Modelltiefe muss zwischen 10⁻⁹ und 1000 m liegen.');
   for(const r of p.regions)for(const mode of ['heat','electrostatic']) {
@@ -110,13 +112,15 @@ export function solve(p, progress=()=>{}) {
   const scale=Math.max(reactionMagnitude,Math.abs(volumeInput)+Math.abs(fluxInput)+Math.abs(convectionOut));
   return {mesh,values,fields,mode:p.mode,refinement:p.refinement,iterations:iteration,relativeResidual:relative,min:Math.min(...values),max:Math.max(...values),mean:fields.reduce((s,f)=>s+f.mean*f.area,0)/mesh.area,energy,balance,balanceRelative:scale>1e-100?Math.abs(balance)/scale:0,reactions,volumeInput,fluxInput,convectionOut,boundaryResults:p.regions.filter(r=>r.role!=='material').flatMap(r=>r.points.map((_,edge)=>({region:r.id,edge,type:r.boundaries[p.mode][edge].type,reaction:mesh.boundaries.filter(e=>e.region===r.id&&e.edge===edge).reduce((s,e)=>{const bc=r.boundaries[p.mode][edge];if(bc.type!=='value')return s;return s+e.nodes.reduce((v,i)=>v+residual[i]*factor/mesh.boundaries.filter(e=>e.nodes.includes(i)&&regions.get(e.region).boundaries[p.mode][e.edge].type==='value').length,0);},0)})))};
 }
+const queryCache=new WeakMap();
+function candidates(mesh,point){let q=queryCache.get(mesh);if(!q){const xs=mesh.points.map(p=>p[0]),ys=mesh.points.map(p=>p[1]),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),n=Math.max(1,Math.min(128,Math.ceil(Math.sqrt(mesh.triangles.length/2)))),cells=Array.from({length:n*n},()=>[]),index=(v,min,max)=>Math.max(0,Math.min(n-1,Math.floor((v-min)/(max-min)*n)));q={xmin,xmax,ymin,ymax,n,cells,index};mesh.triangles.forEach((t,i)=>{const pts=t.nodes.map(n=>mesh.points[n]),ax=index(Math.min(...pts.map(p=>p[0])),xmin,xmax),bx=index(Math.max(...pts.map(p=>p[0])),xmin,xmax),ay=index(Math.min(...pts.map(p=>p[1])),ymin,ymax),by=index(Math.max(...pts.map(p=>p[1])),ymin,ymax);for(let y=ay;y<=by;y++)for(let x=ax;x<=bx;x++)cells[y*n+x].push(i);});queryCache.set(mesh,q);}return q.cells[q.index(point[1],q.ymin,q.ymax)*q.n+q.index(point[0],q.xmin,q.xmax)];}
 export function probe(result,point) {
-  for(let i=0;i<result.mesh.triangles.length;i++) {
+  for(const i of candidates(result.mesh,point)) {
     const t=result.mesh.triangles[i],[a,b,c]=t.nodes.map(n=>result.mesh.points[n]);
     const den=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]),u=((b[1]-c[1])*(point[0]-c[0])+(c[0]-b[0])*(point[1]-c[1]))/den,v=((c[1]-a[1])*(point[0]-c[0])+(a[0]-c[0])*(point[1]-c[1]))/den;
     if(u>=-1e-9&&v>=-1e-9&&u+v<=1+1e-9){
       const weights=[u,v,1-u-v];let value=weights.reduce((s,w,k)=>s+w*result.values[t.nodes[k]],0),field=result.fields[i];
-      if(result.mode==='mechanics'){const vector=[0,1].map(d=>weights.reduce((s,w,k)=>s+w*result.displacements[t.nodes[k]][d]*1000,0));value=Math.hypot(...vector);field={...field,vector};}
+      if(result.mode==='mechanics'){field=mechanicsFieldAt(result,i,weights);value=field.mean;}
       if(result.mode==='flow'){const basis=quadraticBasis(weights,triangle(result.mesh,t).g),vector=[0,1].map(d=>basis.N.reduce((s,w,k)=>s+w*result.velocity[result.velocityCells[i][k]][d],0));field={...field,vector,indicator:Math.hypot(...vector)};}
       return {value,field,triangle:i};
     }
@@ -125,9 +129,9 @@ export function probe(result,point) {
 export function compareMeshes(coarse,fine) {
   const lookup=new Map(fine.mesh.points.map((p,i)=>[p.map(v=>v.toPrecision(12)).join(':'),i]));
   const differences=coarse.mesh.points.map((p,i)=>{const j=lookup.get(p.map(v=>v.toPrecision(12)).join(':'));return j===undefined?null:Math.abs(coarse.values[i]-fine.values[j]);}).filter(v=>v!==null);
-  if(differences.length!==coarse.mesh.points.length)throw new Error('Netze sind nicht verschachtelt und können nicht direkt verglichen werden.');
+  if(differences.length!==coarse.mesh.points.length){differences.length=0;for(let i=0;i<coarse.mesh.points.length;i++){const at=probe(fine,coarse.mesh.points[i]);if(!at)throw new Error('Netzvergleich: Ein Auswertepunkt liegt außerhalb des feineren Netzes.');differences.push(Math.abs(coarse.values[i]-at.value));}}
   const out={maxDifference:Math.max(...differences),relative:Math.max(...differences)/Math.max(fine.max-fine.min,1e-12),coarse:coarse.mesh.triangles.length,fine:fine.mesh.triangles.length};
   const av=coarse.displacements||coarse.nodeVelocity,bv=fine.displacements||fine.nodeVelocity;
-  if(av&&bv){const factor=coarse.mode==='mechanics'?1000:1;out.vectorMaxDifference=Math.max(...coarse.mesh.points.map((p,i)=>{const j=lookup.get(p.map(v=>v.toPrecision(12)).join(':'));return Math.hypot(av[i][0]-bv[j][0],av[i][1]-bv[j][1])*factor;}));out.vectorUnit=coarse.mode==='mechanics'?'mm':'m/s';out.vectorRelative=out.vectorMaxDifference/Math.max(...bv.map(v=>Math.hypot(...v)*factor),1e-20);}
+  if(av&&bv){const factor=coarse.mode==='mechanics'?1000:1;out.vectorMaxDifference=Math.max(...coarse.mesh.points.map((p,i)=>{const j=lookup.get(p.map(v=>v.toPrecision(12)).join(':'));const v=j===undefined?probe(fine,p)?.field.vector.map(v=>v/factor):bv[j];if(!v)throw new Error('Netzvergleich: Vektor außerhalb des Netzes.');return Math.hypot(av[i][0]-v[0],av[i][1]-v[1])*factor;}));out.vectorUnit=coarse.mode==='mechanics'?'mm':'m/s';out.vectorRelative=out.vectorMaxDifference/Math.max(...bv.map(v=>Math.hypot(...v)*factor),1e-20);}
   return out;
 }

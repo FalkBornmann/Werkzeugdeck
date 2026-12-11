@@ -51,8 +51,8 @@ test('flow around an obstacle keeps the quadratic wall velocities zero and close
   const p=example('obstacle'),r=solve(p),hole=p.regions[1];assert.equal(probe(r,[.04,.01]),null);assert.ok(r.nonlinearIterations>2);assert.ok(r.speedMax>.002);assert.ok(r.relativeResidual<2e-6);assert.ok(r.balanceRelative<1e-6);
   for(let n=0;n<r.velocityPoints.length;n++)if(hole.points.some((a,i)=>onSegment(r.velocityPoints[n],a,hole.points[(i+1)%hole.points.length])))near(Math.hypot(...r.velocity[n]),0,1e-12);
 });
-test('project version 1 migrates without mixing module settings; version 2 preserves vector boundary data',()=>{
-  const p=example();p.version=1;delete p.mechanics;delete p.flow;for(const r of p.regions){delete r.boundaries.mechanics;delete r.boundaries.flow;delete r.young;delete r.poisson;delete r.bodyX;delete r.bodyY;}const migrated=readProject(JSON.stringify(p));assert.equal(migrated.version,2);near(solve(migrated).max,100);
+test('project version 1 migrates without mixing module settings; version 3 preserves vector boundary data',()=>{
+  const p=example();p.version=1;delete p.mechanics;delete p.flow;for(const r of p.regions){delete r.boundaries.mechanics;delete r.boundaries.flow;delete r.young;delete r.poisson;delete r.bodyX;delete r.bodyY;}const migrated=readProject(JSON.stringify(p));assert.equal(migrated.version,3);near(solve(migrated).max,100);
   const loaded=readProject(JSON.stringify(example('channel')));assert.equal(loaded.regions[0].boundaries.flow[3].profile,'parabolic');near(probe(solve(loaded),[.05,.01]).field.vector[0],.002,1e-10);
 });
 test('mechanical mesh comparison checks signed vectors as well as displacement magnitudes',()=>{

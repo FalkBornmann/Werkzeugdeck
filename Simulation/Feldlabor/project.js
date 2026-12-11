@@ -10,7 +10,7 @@ export function example(kind='plate') {
   const outer=region('domain','Rechengebiet','domain',[[0,0],[.1,0],[.1,.06],[0,.06]]);
   outer.boundaries.heat[1]={type:'value',value:20};outer.boundaries.heat[3]={type:'value',value:100};
   outer.boundaries.electrostatic[1]={type:'value',value:0};outer.boundaries.electrostatic[3]={type:'value',value:100};
-  const p={format:FORMAT,version:2,title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,mechanics:{assumption:'plane-stress'},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes'},regions:[outer]};
+  const p={format:FORMAT,version:3,title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[]},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes'},regions:[outer]};
   if(kind==='inclusion') {
     p.title='Dielektrischer Innenbereich';
     const r=region('insert','Innenmaterial','material',[[.035,.015],[.065,.015],[.065,.045],[.035,.045]]);r.epsilonR=4;r.k=10;p.regions.push(r);
@@ -38,7 +38,7 @@ export function example(kind='plate') {
 export function readProject(text) {
   if(text.length>2000000)throw new Error('Projektdatei ist größer als 2 MB.');
   let p;try{p=JSON.parse(text);}catch{throw new Error('Keine gültige JSON-Projektdatei.');}
-  if(p?.format!==FORMAT||![1,2].includes(p.version))throw new Error('Unbekanntes Projektformat oder unbekannte Version.');
+  if(p?.format!==FORMAT||![1,2,3].includes(p.version))throw new Error('Unbekanntes Projektformat oder unbekannte Version.');
   if(!Object.hasOwn(modes,p.mode))throw new Error('Unbekanntes Physikmodul.');
   if(!Array.isArray(p.regions)||p.regions.length<1||p.regions.length>20)throw new Error('Es werden 1 bis 20 Bereiche unterstützt.');
   // Whitelist the schema; never retain executable markup or unrecognized settings.
@@ -55,5 +55,14 @@ export function readProject(text) {
     }
     return out;
   })};
+  clean.version=3;clean.mechanics.order=p.version<3?1:(p.mechanics?.order??2);
+  const refs=list=>{if(!Array.isArray(list)||list.length>800)throw new Error('Ungültige Kantenliste.');return list.map(e=>{if(typeof e.region!=='string'||!Number.isInteger(e.edge)||e.edge<0||e.edge>=400)throw new Error('Ungültige Kantenreferenz.');const ref={region:e.region,edge:e.edge};if(e.from||e.to){for(const key of ['from','to']){if(!Array.isArray(e[key])||e[key].length!==2||e[key].some(v=>!Number.isFinite(v)))throw new Error('Ungültige Gruppenkontur.');ref[key]=e[key].slice();}}return ref;});};
+  if(p.version<3){clean.meshing={mode:'uniform',size:0,minAngle:20,local:[]};clean.edgeGroups=[];}
+  else {const m=p.meshing??{};clean.meshing={mode:m.mode??'quality',size:m.size??0,minAngle:m.minAngle??20,local:[]};
+    if(!Array.isArray(m.local??[])||(m.local??[]).length>40)throw new Error('Höchstens 40 lokale Netzregeln.');
+    clean.meshing.local=(m.local??[]).map(r=>({id:String(r.id??'').slice(0,80),size:r.size,distance:r.distance,...(r.region?{region:String(r.region)}:{edges:refs(r.edges)})}));
+    if(!Array.isArray(p.edgeGroups??[])||(p.edgeGroups??[]).length>40)throw new Error('Höchstens 40 Kantengruppen.');
+    clean.edgeGroups=(p.edgeGroups??[]).map(g=>({id:String(g.id??'').slice(0,80),name:String(g.name??'Gruppe').slice(0,80),edges:refs(g.edges)}));
+  }
   return clean;
 }

@@ -1,4 +1,5 @@
 import earcut from './earcut.js';
+import {qualityRefine} from './quality-mesh.js';
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 export const signedArea=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0];},0)/2;
 export function bounds(points) {return {xmin:Math.min(...points.map(p=>p[0])),xmax:Math.max(...points.map(p=>p[0])),ymin:Math.min(...points.map(p=>p[1])),ymax:Math.max(...points.map(p=>p[1]))};}
@@ -111,7 +112,9 @@ export function meshProject(p) {
   }
   let ts=conforming,bs=boundaries;
   improveAngles(ts,points);
-  for(let level=0;level<p.refinement;level++) {
+  let qualityInfo={};
+  if(p.meshing?.mode==='quality'){const refined=qualityRefine(p,points,ts,bs,scale,add,improveAngles);ts=refined.triangles;bs=refined.boundaries;qualityInfo={requestedSize:refined.requestedSize,qualityPasses:refined.qualityPasses,smoothedNodes:refined.smoothedNodes};}
+  for(let level=0;level<(p.meshing?.mode==='quality'?0:p.refinement);level++) {
     if(ts.length*4>32000)throw new Error('Diese Netzstufe überschreitet 32.000 Dreiecke. Weniger Konturpunkte oder eine kleinere Netzstufe wählen.');
     const mids=new Map();
     const mid=(a,b)=>{const k=a<b?`${a}:${b}`:`${b}:${a}`;if(!mids.has(k))mids.set(k,add([(points[a][0]+points[b][0])/2,(points[a][1]+points[b][1])/2]));return mids.get(k);};
@@ -134,5 +137,5 @@ export function meshProject(p) {
   if(Math.abs(totalArea-expected)>expected*1e-8)throw new Error('Vernetzung besteht die Flächenprüfung nicht.');
   const exterior=new Set(bs.filter(b=>p.regions.find(r=>r.id===b.region).role!=='material').map(b=>b.nodes.slice().sort((a,b)=>a-b).join(':')));
   for(const [k,count] of edgeUse)if(count>2||(count===1&&!exterior.has(k)))throw new Error('Nichtkonformes Netz: offene Innenkante. Kontur vereinfachen.');
-  return {points:compact,triangles:ts,boundaries:bs,area:totalArea,minAngle,scale};
+  return {points:compact,triangles:ts,boundaries:bs,area:totalArea,minAngle,scale,...qualityInfo,maxEdge:ts.reduce((max,t)=>Math.max(max,...t.nodes.map((n,i)=>Math.hypot(compact[n][0]-compact[t.nodes[(i+1)%3]][0],compact[n][1]-compact[t.nodes[(i+1)%3]][1]))),0)};
 }
