@@ -1,6 +1,7 @@
 import {defaultUnits,checkUnits} from './units.js';
 export const FORMAT = 'werkzeugdeck-feldlabor';
 export const clone = value => structuredClone(value);
+export const defaultVisualization=()=>({contours:true,contourSpacing:0,contourOffset:0,lines:true,lineSpacing:0});
 export const modes = {heat:{title:'Wärmeleitung',unit:'°C',gradientUnit:'W/m²',coefficient:'Wärmeleitfähigkeit k (W/(m K))',scalarLabel:'T (°C)',gradientLabel:'|j| (W/m²)'},electrostatic:{title:'Elektrostatik',unit:'V',gradientUnit:'V/m',coefficient:'Relative Permittivität εr',scalarLabel:'φ (V)',gradientLabel:'|E| (V/m)'},mechanics:{title:'Mechanische Spannungen',unit:'mm',gradientUnit:'MPa',coefficient:'Elastizitätsmodul E (GPa)',scalarLabel:'|u| (mm)',gradientLabel:'σᵥ (MPa)'},flow:{title:'Luftströmung (CFD)',unit:'Pa',gradientUnit:'m/s',coefficient:'Dynamische Viskosität μ (Pa s)',scalarLabel:'p (Pa)',gradientLabel:'|v| (m/s)'}};
 export const insulated = () => ({type:'insulated',value:0,ambient:20});
 export const defaultBoundary=mode=>mode==='mechanics'?{type:'free',value:0,x:0,y:0}:mode==='flow'?{type:'wall',value:0,x:0,y:0,profile:'constant'}:insulated();
@@ -37,7 +38,7 @@ export function example(kind='plate') {
   if(kind==='electrodes'){p.title='Elektrode und Erdung im Luftgebiet';p.regions[0].points=[[0,0],[.12,0],[.12,.08],[0,.08]];outer.boundaries.electrostatic=outer.points.map(()=>insulated());for(const [id,x,V] of [['electrode',.03,1000],['ground',.08,0]]){const r=region(id,id==='ground'?'Erdung':'Elektrode','void',[[x,.03],[x+.01,.03],[x+.01,.05],[x,.05]]);r.conductor={kind:id==='ground'?'ground':'voltage',potential:V,charge:0};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:V}));p.regions.push(r);}}
   if(kind==='cavity'){p.units.length='m';p.units.viscosity='mPa·s';p.mode='flow';p.title='Deckelgetriebene Kavität – Re 1000';p.refinement=2;outer.points=[[0,0],[1,0],[1,1],[0,1]];outer.boundaries.flow=outer.points.map(()=>defaultBoundary('flow'));outer.boundaries.flow[2]={type:'inlet',x:1,y:0,value:0,profile:'constant'};p.flow={...p.flow,density:1,viscosity:.001,referenceKind:'custom',referenceLength:1};}
   if(kind==='vortex'){const base=example('obstacle');base.title='Zeitabhängige Hindernisumströmung – Re 100';base.regions[0].boundaries.flow[3].x=.375;base.regions[1].points=base.regions[1].points.map(([x,y])=>[x,y-.0003]);base.flow={...base.flow,analysis:'transient',duration:.3,timeStep:.002,ramp:.03};return base;}
-  return p;
+  p.visualization=defaultVisualization();return p;
 }
 export function readProject(text) {
   if(text.length>2000000)throw new Error('Projektdatei ist größer als 2 MB.');
@@ -68,5 +69,7 @@ export function readProject(text) {
     if(!Array.isArray(p.edgeGroups??[])||(p.edgeGroups??[]).length>40)throw new Error('Höchstens 40 Kantengruppen.');
     clean.edgeGroups=(p.edgeGroups??[]).map(g=>({id:String(g.id??'').slice(0,80),name:String(g.name??'Gruppe').slice(0,80),edges:refs(g.edges)}));
   }
+  const v=p.visualization??defaultVisualization();clean.visualization={contours:v.contours!==false,contourSpacing:v.contourSpacing??0,contourOffset:v.contourOffset??0,lines:v.lines!==false,lineSpacing:v.lineSpacing??0};
+  for(const name of ['contourSpacing','lineSpacing'])if(!Number.isFinite(clean.visualization[name])||clean.visualization[name]<0)throw new Error('Ungültiger Linienabstand.');if(!Number.isFinite(clean.visualization.contourOffset))throw new Error('Ungültiger Potentialversatz.');
   return clean;
 }

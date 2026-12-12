@@ -588,7 +588,9 @@
         "bodies.js",
         "timeline-dock.js",
         "timeline-dock.css",
-        "input-units.js"
+        "input-units.js",
+        "free-mesh.js",
+        "electro-lines.js"
       ],
       "aliases": []
     },
