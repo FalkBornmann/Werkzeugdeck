@@ -7,12 +7,43 @@ export const vessels = {
 };
 // Estimated volumetric heat capacities in J/(ml K).
 export const liquids = {
-  coffee:{name:'Kaffee', heat:4.18}, tea:{name:'Tee', heat:4.18},
-  milk:{name:'Milch', heat:4.0}, cream:{name:'Sahne', heat:3.6}, water:{name:'Wasser', heat:4.18}
+  coffee:{name:'Kaffee', heat:4.18, color:'#563321'},
+  tea:{name:'Tee', heat:4.18, color:'#a65420'},
+  cocoa:{name:'Kakao', heat:3.8, color:'#75432b'},
+  mulledWine:{name:'Glühwein', heat:3.9, color:'#7b2338', alcoholic:true},
+  punch:{name:'Früchtepunsch', heat:4.0, color:'#a13538'},
+  milk:{name:'Milch', heat:4.0, color:'#f2e7d2'},
+  cream:{name:'Sahne', heat:3.6, color:'#fff2d6'},
+  water:{name:'Wasser', heat:4.18, color:'#c3e1ea'},
+  orange:{name:'Orangensaft', heat:3.9, color:'#efae38'},
+  rum:{name:'Rum', heat:3.5, color:'#a36b23', alcoholic:true},
+  amaretto:{name:'Amaretto', heat:3.6, color:'#ac6c28', alcoholic:true}
 };
 export const defaults = {
   base:'coffee', extra:'milk', vessel:'china', size:300, cover:'open', preheat:'room', storage:'fixed',
   volume:200, baseTemp:85, dose:40, extraTemp:5, air:20, first:0, second:5, drink:10, target:60
+};
+export const experiments = {
+  coffee: {
+    name:'Kaffee & Milch',
+    question:'Die Milch sofort in den Kaffee oder erst kurz vor dem ersten Schluck?',
+    settings:defaults
+  },
+  mulledWine: {
+    name:'Glühwein mit Schuss',
+    question:'200 ml Glühwein bei 70 °C, 20 ml Rum bei 20 °C und draußen 3 °C. Bleibt die Tasse mit frühem oder spätem Schuss länger warm?',
+    settings:{...defaults,base:'mulledWine',extra:'rum',volume:200,dose:20,baseTemp:70,extraTemp:20,air:3,storage:'counter',target:50}
+  },
+  cocoa: {
+    name:'Kakao nach dem Winterspaziergang',
+    question:'250 ml Kakao bei 80 °C und 30 ml kalte Milch. Wann erreicht die fertige Mischung deine Wunschtemperatur?',
+    settings:{...defaults,base:'cocoa',volume:250,dose:30,baseTemp:80,extraTemp:5,air:20,target:55}
+  },
+  punch: {
+    name:'Weihnachtspunsch ohne Alkohol',
+    question:'200 ml heißer Früchtepunsch und 40 ml Orangensaft am Weihnachtsmarkt. Vergleiche die Zugabe bei Minute null und Minute fünf.',
+    settings:{...defaults,base:'punch',extra:'orange',volume:200,dose:40,baseTemp:75,extraTemp:20,air:3,storage:'counter',target:50}
+  }
 };
 export function relax(temp, air, conductance, capacity, minutes) {
   return air + (temp - air) * Math.exp(-60 * minutes * conductance / capacity);

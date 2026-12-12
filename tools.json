@@ -165,7 +165,7 @@
       "id": "kaffee-und-milch",
       "title": "Kaffee & Milch",
       "status": "available",
-      "description": "Milch sofort oder später eingießen? Vergleiche zwei Tassen beim ersten Schluck und erkunde Gefäße, Füllmengen und Wunschtemperatur.",
+      "description": "Milch sofort oder später? Vergleiche zwei Tassen mit Kaffee, Kakao oder Glühwein mit Schuss und erkunde Zugabezeit, Gefäß und Temperatur.",
       "domains": [
         "waermeuebertragung"
       ],
@@ -179,7 +179,13 @@
         "Thermodynamik",
         "Abkühlung",
         "Mischtemperatur",
-        "Alltagsphysik"
+        "Alltagsphysik",
+        "Weihnachten",
+        "Glühwein",
+        "Rum",
+        "Amaretto",
+        "Kakao",
+        "Punsch"
       ],
       "repository": "FalkBornmann/Werkzeugdeck",
       "sourceDirectory": "Theoretische Spielereien/KaffeeUndMilch",

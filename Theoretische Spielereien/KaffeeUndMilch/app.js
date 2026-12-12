@@ -1,4 +1,4 @@
-import {defaults, simulate, series} from './model.js';
+import {defaults, experiments, liquids, simulate, series} from './model.js';
 import {drawScene, drawPlot, saveSvgView, num, clock} from './graphics.js';
 import {mountTimelineDock} from './timeline-dock.js';
 
@@ -38,6 +38,10 @@ function calculate() {
   if(recording) return;
   pause();
   const s=readForm();
+  const alcoholic=liquids[s.base].alcoholic || (s.dose>0 && liquids[s.extra].alcoholic);
+  ui('drink-note').textContent=alcoholic
+    ? 'Lehrmodell für die Temperatur. Rezeptur und Alkoholgehalt werden nicht berechnet. Alkoholverdunstung und Mischungswärme sind nicht aufgelöst.'
+    : 'Getränkewerte sind grobe Lehrannahmen. Mengen und Temperaturen kannst du für deinen eigenen Versuch anpassen.';
   const issue=[...form.elements].find(el=>el.validity && !el.validity.valid);
   const error=issue ? 'Bitte prüfe „'+issue.labels[0].textContent+'“. Erlaubt sind '+issue.min+' bis '+issue.max+' in Schritten von '+issue.step+'.' :
     s.volume+s.dose>s.size ? 'Getränk und Zugabe überschreiten zusammen das Fassungsvermögen.' : '';
@@ -64,9 +68,21 @@ function calculate() {
   }).join(' · ');
   draw(); exportsPanel?.refresh();
 }
-function reset() { for(const [key,value] of Object.entries(defaults)) ui(key).value=value; position=0; calculate(); }
+function loadExperiment(id) {
+  const experiment=experiments[id];
+  for(const [key,value] of Object.entries(experiment.settings)) ui(key).value=value;
+  ui('experiment').value=id;
+  ui('experiment-description').textContent=experiment.question;
+  position=0;
+  calculate();
+}
+function reset() { loadExperiment('coffee'); }
+ui('load-experiment').onclick=()=>loadExperiment(ui('experiment').value);
 form.addEventListener('submit',e=>e.preventDefault());
-form.addEventListener('input',calculate); ui('reset').onclick=reset;
+form.addEventListener('input',()=>{
+  ui('experiment-description').textContent='Eigener Versuch · '+liquids[ui('base').value].name+' mit '+liquids[ui('extra').value].name+'.';
+  calculate();
+}); ui('reset').onclick=reset;
 time.oninput=()=>{pause();position=Number(time.value)/60;draw();};
 ui('play').onclick=()=>playback?pause():play();
 ui('home').onclick=()=>{pause();position=0;draw();};
@@ -92,7 +108,7 @@ function item(id,label,svg,render) {
       const wasPlaying=Boolean(playback), saved=position, width=layoutWidth();
       recording=true;pause();
       const frame=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      return {title:'Kaffee & Milch · '+label,color:'#4b3030',
+      return {title:liquids[model.s.base].name+' mit '+liquids[model.s.extra].name+' · '+label,color:'#4b3030',
         frame:fraction=>{position=fraction*model.end;draw();render(frame,model,position,width);return frame;},
         caption:()=>'Simulationszeit '+clock(position)+' min · vereinfachtes Wärmemodell',
         restore:()=>{recording=false;position=saved;draw();if(wasPlaying) play();}

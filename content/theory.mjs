@@ -2,9 +2,10 @@ import {moodyChapter,moodySources} from './moodytheory.mjs';
 import {fieldTheory,fieldHeatChapter,mechanicsChapter} from './feldtheory.mjs';
 export const theory = {
   waermeuebertragung: {
-    updated:'19. November 2026',
+    updated:'12. Dezember 2026',
     intro:'Warum kühlt eine offene Tasse ab? Verfolge zunächst die gespeicherte Wärmeenergie, dann die Mischung und schließlich den Wärmeaustausch mit der Umgebung. An zwei Tassen lässt sich untersuchen, wann allein der Zugabezeitpunkt einen Unterschied macht.',
     sources:[
+      {id:'ethanol',title:'NIST Chemistry WebBook · Ethanol',url:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Units=SI&Mask=2#Thermo-Condensed',role:'Messdaten zur temperaturabhängigen Wärmekapazität von reinem Ethanol. Kontext für Stoffeinflüsse. Die Werte für Glühwein, Rum und Amaretto sind geschätzte Lehrprofile.'},
       {id:'cooling',title:'Memorial University · Coffee Cooling',url:'https://www.engr.mun.ca/~ggeorge/CoffeeCooling.pdf',role:'Analytische Herleitung des Zugabevergleichs unter idealisierten Annahmen.'},
       {id:'ferreira',title:'J. P. M. Ferreira · How a soup bowl and a coffee cup cool down',url:'https://doi.org/10.1088/1361-6552/ad6ac9',role:'Experimentelle Einordnung von Verdunstung, Konvektion und Strahlung bei offenen Gefäßen.'}
     ],
@@ -269,3 +270,16 @@ theory.werkstofftechnik.chapters.push({id:'aluminium-prozessvergleich',title:'Al
 
 theory.feldsimulation.sources.push(...moodySources);
 theory.feldsimulation.chapters.push(moodyChapter);
+
+theory.waermeuebertragung.chapters.push({
+  id:'wintergetraenke',
+  title:'5 · Glühwein mit Schuss und andere Wintergetränke',
+  paragraphs:[
+    'Bei einem heißen Getränk und einer kühleren Zugabe ergibt sich die Mischtemperatur aus den Wärmekapazitäten beider Portionen. Alkohol, Zucker und Milchbestandteile verändern diese Stoffwerte. Die Weihnachtsversuche setzen dafür konstante, geschätzte Wärmekapazitäten an.',
+    'Am Weihnachtsmarkt bestimmt die kalte Außenluft auch die Temperatur einer wartenden Portion. In der Einstellung „Portion in der Umgebung“ kann der Rum vor seiner Zugabe abkühlen. Für warm gehaltene oder erst zum Eingießen bereitgestellte Portionen eignet sich eine konstant vorgegebene Zugabetemperatur.'
+  ],
+  equation:'Cᵢ = Vᵢ (ρ cₚ)ᵢ · Tₘ = (C₁T₁ + C₂T₂)/(C₁ + C₂)',
+  detail:'ρ cₚ ist die volumetrische Wärmekapazität in J/(ml K). Lehrwerte für Glühwein, Kakao, Früchtepunsch, Orangensaft, Rum und Amaretto sind 3,9 / 3,8 / 4,0 / 3,9 / 3,5 / 3,6 J/(ml K). Das Modell vernachlässigt Mischungswärme, Volumenkontraktion und die zeitliche Änderung der Zusammensetzung durch bevorzugte Alkoholverdunstung. Alkoholgehalt und Windwirkung werden nicht berechnet. Die Flüssigkeitsfarben sind schematisch.',
+  tools:['kaffee-und-milch'],
+  sources:['cooling','ferreira','ethanol']
+});
