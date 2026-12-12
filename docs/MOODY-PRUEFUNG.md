@@ -27,3 +27,11 @@ Keine zeitabhängige Simulation, daher kein Videoexport. Keine kostenpflichtigen
 - Live-Einstieg: https://werkzeugdeck.pages.dev/tools/moody-interaktiv/
 - Live-Prüfung bei 1280 und 390 px: Anfangsfall erfolgreich berechnet; beide Stylesheets mit tatsächlich geladenen CSS-Regeln; Fachfarbe rgb(36, 62, 80); Icon 22 × 22 px; kein horizontaler Seitenüberlauf.
 - Der zuvor veröffentlichte Feldlaborstand bleibt erhalten. Seine unveröffentlichten Erweiterungen sind nicht Bestandteil dieser Veröffentlichung.
+
+## Nachbesserung: Achsen und Übergangsbereich
+- Logarithmische Achsen zeigen Zehnerpotenzen mit hochgestellten Exponenten. Dekaden haben Vorrang; horizontale Beschriftungen halten mindestens 76 SVG-Einheiten Abstand. Unbeschriftete Zwischengitter bleiben sichtbar.
+- Laminarer Zweig und Colebrook-Zweig werden zwischen Re 2300 und 4000 gestrichelt fortgesetzt. Die Überblendung ist gepunktet und als Rechenannahme benannt; das Band zeigt einen Zweigvergleich, keine garantierten Grenzen.
+- Im Übergang werden beide λ-Werte und im Rohrmodus die beiden Strömungsverluste bei gleichem Durchfluss ausgewiesen. CSV ergänzt die zugehörigen Zweigwerte.
+- Zehn Moody-Tests, insgesamt 83 Modell-/Repositorytests und vollständiger statischer Build bestanden. Neue Tests prüfen Colebrook-Residuum, Druckfolgen bei festem Durchfluss und Potenzbeschriftung mit Mindestabstand über alle Zoomstufen.
+- Vorschau erfolgreich veröffentlicht: https://189d7aaa.werkzeugdeck.pages.dev/tools/moody-interaktiv/
+- Abschließende visuelle Browserprüfung durch Verbindungsabbruch und anschließend nicht verfügbare Ausführungsumgebung blockiert. Diese Nachbesserung wurde daher noch nicht produktiv veröffentlicht.

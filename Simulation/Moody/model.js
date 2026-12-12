@@ -1,13 +1,22 @@
 // Darcy friction factor, SI internally. No network or AI computation.
 export const G=9.80665;
 export const defaults={D:.025,L:10,e:.000045,Q:1/3600,rho:998.2,mu:.001002,z:0,K:0};
-export function friction(Re,rr){
+function checkFriction(Re,rr){
   if(!(Re>0)||!Number.isFinite(Re)||!(rr>=0&&rr<=.05))throw Error('Re > 0 und 0 ≤ ε/D ≤ 0,05 erforderlich.');
-  const turbulent=(r)=>{let lo=.000001,hi=.2;for(let i=0;i<70;i++){const f=(lo+hi)/2,F=1/Math.sqrt(f)+2*Math.log10(rr/3.7+2.51/(r*Math.sqrt(f)));if(F>0)lo=f;else hi=f;}return(lo+hi)/2;};
+}
+// Below Re 4000 this is a model extrapolation, not a transition prediction.
+export function colebrook(Re,rr){
+  checkFriction(Re,rr);let lo=.000001,hi=.2;for(let i=0;i<70;i++){const f=(lo+hi)/2,F=1/Math.sqrt(f)+2*Math.log10(rr/3.7+2.51/(Re*Math.sqrt(f)));if(F>0)lo=f;else hi=f;}return(lo+hi)/2;
+}
+export function transitionRange(Re,rr){
+  checkFriction(Re,rr);return Re>2300&&Re<4000?{laminar:64/Re,turbulent:colebrook(Re,rr)}:null;
+}
+export function friction(Re,rr){
+  checkFriction(Re,rr);
   if(Re<=2300)return 64/Re;
-  if(Re>=4000)return turbulent(Re);
+  if(Re>=4000)return colebrook(Re,rr);
   const t=(Re-2300)/1700,s=t*t*(3-2*t);
-  return(1-s)*64/Re+s*turbulent(Re);
+  return(1-s)*64/Re+s*colebrook(Re,rr);
 }
 export function validate(p){
   for(const key of ['D','rho','mu'])if(!(p[key]>0&&Number.isFinite(p[key])))throw Error(`${key}: positiver endlicher Wert erforderlich.`);
@@ -19,8 +28,10 @@ export function validate(p){
 export function calculate(p){
   validate(p);const v=4*p.Q/(Math.PI*p.D**2),Re=p.rho*v*p.D/p.mu,rr=p.e/p.D;
   const f=Re?friction(Re,rr):0,dynamic=p.rho*v*v/2,pipe=f*p.L/p.D*dynamic,minor=p.K*dynamic,staticP=p.rho*G*p.z,loss=pipe+minor,total=loss+staticP;
+  const transition=Re?transitionRange(Re,rr):null;
+  if(transition){transition.laminarLoss=transition.laminar*p.L/p.D*dynamic+minor;transition.turbulentLoss=transition.turbulent*p.L/p.D*dynamic+minor;}
   if(![v,Re,pipe,minor,total].every(Number.isFinite))throw Error('Zahlenbereich überschritten.');
-  return{...p,v,Re,rr,f,pipe,minor,staticP,loss,total,gradient:p.L?pipe/p.L:0,head:loss/(p.rho*G),power:loss*p.Q,regime:Re===0?'Ruhe':Re<=2300?'Laminar':Re<4000?'Übergang':'Turbulent'};
+  return{...p,v,Re,rr,f,pipe,minor,staticP,loss,total,transition,gradient:p.L?pipe/p.L:0,head:loss/(p.rho*G),power:loss*p.Q,regime:Re===0?'Ruhe':Re<=2300?'Laminar':Re<4000?'Übergang':'Turbulent'};
 }
 export function solve(p,target,budget){
   if(target==='pressure')return calculate(p);
