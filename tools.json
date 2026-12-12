@@ -578,6 +578,38 @@
         "model-check.js"
       ],
       "aliases": []
+    },
+    {
+      "id": "moody-interaktiv",
+      "title": "Moody interaktiv",
+      "status": "available",
+      "description": "Moody-Diagramm erkunden, Rohrdruckverluste berechnen und Leitungen nach Durchfluss, Durchmesser oder Länge auslegen.",
+      "domains": [
+        "feldsimulation"
+      ],
+      "activity": "simulation",
+      "collections": [],
+      "tags": [
+        "Moody",
+        "Rohrströmung",
+        "Druckverlust",
+        "Reynolds",
+        "Colebrook",
+        "Darcy",
+        "Rauheit"
+      ],
+      "repository": "FalkBornmann/Werkzeugdeck",
+      "sourceDirectory": "Simulation/Moody",
+      "assets": [
+        "index.html",
+        "app.js",
+        "model.js",
+        "graphics.js",
+        "style.css",
+        "tool-theme.css",
+        "export-menu.js"
+      ],
+      "aliases": []
     }
   ]
 }

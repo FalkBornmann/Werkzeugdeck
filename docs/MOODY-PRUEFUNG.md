@@ -1,0 +1,21 @@
+# Moody interaktiv – Abschlussprüfung
+
+Eigenständiges Werkzeug im gemeinsamen Repository, Einstieg `/tools/moody-interaktiv/`.
+
+## Prüfumfang am 12. Dezember 2026
+
+- Acht Moody-Modelltests bestanden: Hagen–Poiseuille, Colebrook-Referenzen und Residuen, stetige Übergangsnäherung, inverse Auslegung, Nullfälle, ungültige Eingaben, getrennte Höhen-/Einzelverluste sowie endliche SVG-Vektoren und maskierte Beschriftungen.
+- Gemeinsamer Arbeitsstand: 79 Modell-/Repositorytests bestanden. Der isolierte Moody-Veröffentlichungsstand mit dem zuvor veröffentlichten Feldlabor wurde separat gebaut; acht Moody-Tests und vollständiger statischer Build bestanden.
+- Browserprüfung an `https://moody-review.werkzeugdeck.pages.dev/tools/moody-interaktiv/`, ohne Microsoft Edge. Die lokale Playwright-Suite konnte wegen blockierter Loopback-Verbindung beziehungsweise nicht startendem Chromium nicht ausgeführt werden und wird nicht als bestanden ausgewiesen.
+- Anfangsfall: Wasser, D = 25 mm, L = 10 m, Q = 1 m³/h, ε = 0,045 mm. Anzeige Re ≈ 14.100, Darcy-λ ≈ 0,03131, Strömungsverlust ≈ 0,02 bar.
+- Zwei Vergleichsfälle gespeichert; Volumenstrom-, Durchmesser- und Längenauslegung bedient. Einheit-/Geschwindigkeitswechsel erhalten den Volumenstrom innerhalb numerischer Rundung.
+- Re = 3000 zeigt die Übergangsnäherung ausdrücklich an. Re = 0 im Erkundungsmodus sperrt Fall- und Grafikexport.
+- Alle drei Grafiken als PNG und SVG heruntergeladen und lokal geprüft. PNG: Moody 1920 × 1140, Parameterstudie 1920 × 900, Druckprofil 1920 × 720. SVG: Pfade und Text, keine Rastereinbettung und keine NaN-/Infinity-Werte.
+- Projekt gespeichert, Vergleich geleert und Projekt wieder geöffnet: beide Fälle wiederhergestellt und Berechnung erneuert.
+- Mobilansicht 390 × 844: kein horizontaler Seitenüberlauf; Vergleichstabelle innerhalb ihrer Karte horizontal scrollbar. Dunkler Kopfbereich in der Fachfarbe rgb(36, 62, 80).
+
+## Grenzen
+
+Stationäres, inkompressibles, Newtonsches, einphasiges Modell im voll gefüllten Kreisrohr bei konstanten Stoffwerten und voll entwickelter Strömung. Übergang 2300–4000 ist eine gewählte Überblendung. Keine Kavitation, Kompressibilität, Druckstöße oder räumliche Strömungssimulation. Stoff- und Rauheitsvorgaben sind Richtwerte. Keine allgemeine Zertifizierung für praktische Anlagenauslegung.
+
+Keine zeitabhängige Simulation, daher kein Videoexport. Keine kostenpflichtigen Dienste oder automatischen Offlinepakete; GitHub Actions bleibt deaktiviert.
