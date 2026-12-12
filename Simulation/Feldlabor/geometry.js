@@ -113,7 +113,7 @@ export function meshProject(p) {
   let ts=conforming,bs=boundaries;
   improveAngles(ts,points);
   let qualityInfo={};
-  if(p.meshing?.mode==='quality'){const refined=qualityRefine(p,points,ts,bs,scale,add,improveAngles);ts=refined.triangles;bs=refined.boundaries;qualityInfo={requestedSize:refined.requestedSize,qualityPasses:refined.qualityPasses,smoothedNodes:refined.smoothedNodes};}
+  if(p.meshing?.mode==='quality'){const refined=qualityRefine(p,points,ts,bs,scale,add,improveAngles);ts=refined.triangles;bs=refined.boundaries;qualityInfo={requestedSize:refined.requestedSize,qualityPasses:refined.qualityPasses,smoothedNodes:refined.smoothedNodes,qualityInserted:refined.qualityInserted};}
   for(let level=0;level<(p.meshing?.mode==='quality'?0:p.refinement);level++) {
     if(ts.length*4>32000)throw new Error('Diese Netzstufe überschreitet 32.000 Dreiecke. Weniger Konturpunkte oder eine kleinere Netzstufe wählen.');
     const mids=new Map();

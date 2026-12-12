@@ -1,3 +1,4 @@
+import {repairQuality} from './quality-repair.js';
 const key=(a,b)=>a<b?`${a}:${b}`:`${b}:${a}`;
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 function angle(nodes,points){let min=Math.PI;for(let i=0;i<3;i++){const a=points[nodes[i]],b=points[nodes[(i+1)%3]],c=points[nodes[(i+2)%3]],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-a[0],c[1]-a[1]];min=Math.min(min,Math.atan2(Math.abs(u[0]*v[1]-u[1]*v[0]),u[0]*v[0]+u[1]*v[1]));}return min*180/Math.PI;}
@@ -34,5 +35,5 @@ export function qualityRefine(p,points,triangles,boundaries,scale,add,flip){
   const fixed=new Set(bs.flatMap(b=>b.nodes)),incident=new Map(),neighbours=new Map();
   for(const t of ts)for(const n of t.nodes){if(!incident.has(n))incident.set(n,[]);incident.get(n).push(t);if(!neighbours.has(n))neighbours.set(n,new Set());for(const m of t.nodes)if(m!==n)neighbours.get(n).add(m);}
   let moved=0;for(let pass=0;pass<3;pass++)for(const [n,list] of incident){if(fixed.has(n))continue;const old=points[n],nb=[...neighbours.get(n)],candidate=[0,1].map(d=>.5*old[d]+.5*nb.reduce((s,m)=>s+points[m][d]/nb.length,0)),before=Math.min(...list.map(t=>angle(t.nodes,points)));points[n]=candidate;if(list.some(t=>cross(...t.nodes.map(i=>points[i]))<=scale*scale*1e-18)||Math.min(...list.map(t=>angle(t.nodes,points)))<before-1e-8)points[n]=old;else moved++;}
-  flip(ts,points);return {triangles:ts,boundaries:bs,requestedSize:global,qualityPasses:passes,smoothedNodes:moved};
+  flip(ts,points);const repaired=repairQuality(points,ts,bs,scale,add,flip,Math.max(8,minAngle));return {...repaired,requestedSize:global,qualityPasses:passes,smoothedNodes:moved};
 }

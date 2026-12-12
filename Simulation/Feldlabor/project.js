@@ -1,3 +1,4 @@
+import {defaultUnits,checkUnits} from './units.js';
 export const FORMAT = 'werkzeugdeck-feldlabor';
 export const clone = value => structuredClone(value);
 export const modes = {heat:{title:'Wärmeleitung',unit:'°C',gradientUnit:'W/m²',coefficient:'Wärmeleitfähigkeit k (W/(m K))',scalarLabel:'T (°C)',gradientLabel:'|j| (W/m²)'},electrostatic:{title:'Elektrostatik',unit:'V',gradientUnit:'V/m',coefficient:'Relative Permittivität εr',scalarLabel:'φ (V)',gradientLabel:'|E| (V/m)'},mechanics:{title:'Mechanische Spannungen',unit:'mm',gradientUnit:'MPa',coefficient:'Elastizitätsmodul E (GPa)',scalarLabel:'|u| (mm)',gradientLabel:'σᵥ (MPa)'},flow:{title:'Luftströmung (CFD)',unit:'Pa',gradientUnit:'m/s',coefficient:'Dynamische Viskosität μ (Pa s)',scalarLabel:'p (Pa)',gradientLabel:'|v| (m/s)'}};
@@ -10,7 +11,7 @@ export function example(kind='plate') {
   const outer=region('domain','Rechengebiet','domain',[[0,0],[.1,0],[.1,.06],[0,.06]]);
   outer.boundaries.heat[1]={type:'value',value:20};outer.boundaries.heat[3]={type:'value',value:100};
   outer.boundaries.electrostatic[1]={type:'value',value:0};outer.boundaries.electrostatic[3]={type:'value',value:100};
-  const p={format:FORMAT,version:3,title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[]},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes'},regions:[outer]};
+  const p={format:FORMAT,version:4,units:{...defaultUnits},electrostatic:{outer:'insulated'},title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[]},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes',analysis:'stationary',referenceKind:'auto',referenceLength:.01,referenceSpeed:'mean',duration:1,timeStep:.01,adaptive:true,ramp:0,initial:'rest'},regions:[outer]};
   if(kind==='inclusion') {
     p.title='Dielektrischer Innenbereich';
     const r=region('insert','Innenmaterial','material',[[.035,.015],[.065,.015],[.065,.045],[.035,.045]]);r.epsilonR=4;r.k=10;p.regions.push(r);
@@ -28,17 +29,20 @@ export function example(kind='plate') {
     outer.boundaries.mechanics[3]={type:'roller-x',x:0,y:0,value:0};outer.boundaries.mechanics[0]={type:'roller-y',x:0,y:0,value:0};outer.boundaries.mechanics[1]={type:'traction',x:1e6,y:0,value:0};
   }
   if(kind==='channel'||kind==='obstacle'){
-    p.mode='flow';p.title=kind==='channel'?'Laminare Kanalströmung':'Langsame Umströmung eines Hindernisses';p.refinement=2;
+    p.units.velocity='mm/s';p.units.viscosity='µPa·s';p.mode='flow';p.title=kind==='channel'?'Laminare Kanalströmung':'Langsame Umströmung eines Hindernisses';p.refinement=2;
     outer.points=[[0,0],[.1,0],[.1,.02],[0,.02]];
     outer.boundaries.flow[3]={type:'inlet',x:.002,y:0,value:0,profile:'parabolic'};outer.boundaries.flow[1]={type:'outlet',value:0,x:0,y:0,profile:'constant'};
     if(kind==='obstacle'){p.refinement=1;p.regions.push(region('obstacle','Festes Hindernis','void',Array.from({length:16},(_,i)=>[.04+.003*Math.cos(i*Math.PI/8),.01+.003*Math.sin(i*Math.PI/8)])));}
   }
+  if(kind==='electrodes'){p.title='Elektrode und Erdung im Luftgebiet';p.regions[0].points=[[0,0],[.12,0],[.12,.08],[0,.08]];outer.boundaries.electrostatic=outer.points.map(()=>insulated());for(const [id,x,V] of [['electrode',.03,1000],['ground',.08,0]]){const r=region(id,id==='ground'?'Erdung':'Elektrode','void',[[x,.03],[x+.01,.03],[x+.01,.05],[x,.05]]);r.conductor={kind:id==='ground'?'ground':'voltage',potential:V,charge:0};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:V}));p.regions.push(r);}}
+  if(kind==='cavity'){p.units.length='m';p.units.viscosity='mPa·s';p.mode='flow';p.title='Deckelgetriebene Kavität – Re 1000';p.refinement=2;outer.points=[[0,0],[1,0],[1,1],[0,1]];outer.boundaries.flow=outer.points.map(()=>defaultBoundary('flow'));outer.boundaries.flow[2]={type:'inlet',x:1,y:0,value:0,profile:'constant'};p.flow={...p.flow,density:1,viscosity:.001,referenceKind:'custom',referenceLength:1};}
+  if(kind==='vortex'){const base=example('obstacle');base.title='Zeitabhängige Hindernisumströmung – Re 100';base.regions[0].boundaries.flow[3].x=.375;base.regions[1].points=base.regions[1].points.map(([x,y])=>[x,y-.0003]);base.flow={...base.flow,analysis:'transient',duration:.3,timeStep:.002,ramp:.03};return base;}
   return p;
 }
 export function readProject(text) {
   if(text.length>2000000)throw new Error('Projektdatei ist größer als 2 MB.');
   let p;try{p=JSON.parse(text);}catch{throw new Error('Keine gültige JSON-Projektdatei.');}
-  if(p?.format!==FORMAT||![1,2,3].includes(p.version))throw new Error('Unbekanntes Projektformat oder unbekannte Version.');
+  if(p?.format!==FORMAT||![1,2,3,4].includes(p.version))throw new Error('Unbekanntes Projektformat oder unbekannte Version.');
   if(!Object.hasOwn(modes,p.mode))throw new Error('Unbekanntes Physikmodul.');
   if(!Array.isArray(p.regions)||p.regions.length<1||p.regions.length>20)throw new Error('Es werden 1 bis 20 Bereiche unterstützt.');
   // Whitelist the schema; never retain executable markup or unrecognized settings.
@@ -46,7 +50,7 @@ export function readProject(text) {
     if(!Array.isArray(r.points)||r.points.length<3||r.points.length>400)throw new Error('Jede Kontur benötigt 3 bis 400 Punkte.');
     if(r.points.some(a=>!Array.isArray(a)||a.length!==2))throw new Error('Konturpunkte benötigen genau zwei Koordinaten.');
     const out=region(String(r.id),String(r.name||'Bereich').slice(0,80),r.role,r.points.map(a=>Array.isArray(a)?[a[0],a[1]]:[]));
-    out.k=r.k;out.epsilonR=r.epsilonR;out.source={heat:r.source?.heat,electrostatic:r.source?.electrostatic};
+    if(r.conductor)out.conductor={kind:r.conductor.kind,potential:r.conductor.potential??0,charge:r.conductor.charge??0};out.k=r.k;out.epsilonR=r.epsilonR;out.source={heat:r.source?.heat,electrostatic:r.source?.electrostatic};
     out.young=r.young??70e9;out.poisson=r.poisson??.3;out.bodyX=r.bodyX??0;out.bodyY=r.bodyY??0;
     for(const mode of Object.keys(modes)) {
       if(p.version===1&&['mechanics','flow'].includes(mode))continue;
@@ -55,7 +59,7 @@ export function readProject(text) {
     }
     return out;
   })};
-  clean.version=3;clean.mechanics.order=p.version<3?1:(p.mechanics?.order??2);
+  clean.version=4;clean.units={...defaultUnits,...p.units};checkUnits(clean.units);clean.electrostatic={outer:p.electrostatic?.outer??'insulated',farLength:p.electrostatic?.farLength??0,ambient:p.electrostatic?.ambient??0};Object.assign(clean.flow,{analysis:p.flow?.analysis??'stationary',referenceKind:p.flow?.referenceKind??'auto',referenceBody:String(p.flow?.referenceBody??''),referenceLength:p.flow?.referenceLength??.01,referenceSpeed:p.flow?.referenceSpeed??'mean',duration:p.flow?.duration??1,timeStep:p.flow?.timeStep??.01,adaptive:p.flow?.adaptive!==false,ramp:p.flow?.ramp??0,initial:p.flow?.initial??'rest'});clean.mechanics.order=p.version<3?1:(p.mechanics?.order??2);
   const refs=list=>{if(!Array.isArray(list)||list.length>800)throw new Error('Ungültige Kantenliste.');return list.map(e=>{if(typeof e.region!=='string'||!Number.isInteger(e.edge)||e.edge<0||e.edge>=400)throw new Error('Ungültige Kantenreferenz.');const ref={region:e.region,edge:e.edge};if(e.from||e.to){for(const key of ['from','to']){if(!Array.isArray(e[key])||e[key].length!==2||e[key].some(v=>!Number.isFinite(v)))throw new Error('Ungültige Gruppenkontur.');ref[key]=e[key].slice();}}return ref;});};
   if(p.version<3){clean.meshing={mode:'uniform',size:0,minAngle:20,local:[]};clean.edgeGroups=[];}
   else {const m=p.meshing??{};clean.meshing={mode:m.mode??'quality',size:m.size??0,minAngle:m.minAngle??20,local:[]};

@@ -15,9 +15,9 @@ export function ilu0(rows){
   return b=>{const x=Float64Array.from(b);for(let i=0;i<x.length;i++)for(const [j,v] of lower[i])x[i]-=v*x[j];for(let i=x.length-1;i>=0;i--){for(const [j,v] of upper[i])x[i]-=v*x[j];x[i]/=diagonal[i];}return x;};
 }
 export function blockPreconditioner(rows,split){
-  const velocity=rows.slice(0,split).map(row=>row.filter(([j])=>j<split)),B=rows.slice(split).map(row=>row.filter(([j])=>j<split)),solveVelocity=ilu0(velocity),S=matrix(B.length),columns=Array.from({length:split},()=>[]),diag=Float64Array.from(velocity,(row,i)=>Math.max(Math.abs(row.find(([j])=>j===i)?.[1]||0),1e-14));
-  for(let i=0;i<B.length;i++)for(const [j,v] of B[i])columns[j].push([i,v]);
-  for(let j=0;j<split;j++)for(const [i,a] of columns[j])for(const [k,b] of columns[j])add(S,i,k,a*b/diag[j]);
+  const velocity=rows.slice(0,split).map(row=>row.filter(([j])=>j<split)),B=rows.slice(split).map(row=>row.filter(([j])=>j<split)),solveVelocity=ilu0(velocity),S=matrix(B.length),columns=rows.slice(0,split).map(row=>row.filter(([j])=>j>=split).map(([j,v])=>[j-split,v])),bottomColumns=Array.from({length:split},()=>[]),diag=Float64Array.from(velocity,(row,i)=>Math.max(Math.abs(row.find(([j])=>j===i)?.[1]||0),1e-14));
+  for(let i=0;i<B.length;i++)for(const [j,v] of B[i])bottomColumns[j].push([i,v]);
+  for(let j=0;j<split;j++)for(const [i,a] of bottomColumns[j])for(const [k,b] of columns[j])add(S,i,k,a*b/diag[j]);
   const solvePressure=ilu0(S.map((row,i)=>{if(!row.has(i))row.set(i,1e-12);return [...row];}));
   return r=>{let u=solveVelocity(r.subarray(0,split));const Bu=multiply(B,u),p=solvePressure(Float64Array.from(Bu,(v,i)=>v-r[split+i])),Bt=new Float64Array(split);for(let j=0;j<split;j++)for(const [i,v] of columns[j])Bt[j]+=v*p[i];const correction=solveVelocity(Bt);for(let j=0;j<split;j++)u[j]-=correction[j];const out=new Float64Array(r.length);out.set(u);out.set(p,split);return out;};
 }

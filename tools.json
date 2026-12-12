@@ -575,7 +575,14 @@
         "elements.js",
         "quality-mesh.js",
         "selection.js",
-        "model-check.js"
+        "model-check.js",
+        "quality-repair.js",
+        "units.js",
+        "flow-reference.js",
+        "bodies.js",
+        "timeline-dock.js",
+        "timeline-dock.css",
+        "input-units.js"
       ],
       "aliases": []
     },

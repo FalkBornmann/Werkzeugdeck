@@ -1,3 +1,22 @@
+# Feldlabor – Einheiten, Qualitätsnetz, Zeitströmung und eigene Leiter
+
+Prüfstand: 12. Dezember 2026.
+
+- 81 Modell-/Repositorytests im gemeinsamen Build bestanden (73 bisherige Feldlabor-/Repositorytests und acht Moody-Tests). Analytischer ebener Kanal bei Re 1000 und Re 2300: Geschwindigkeit, Druckabfall und Bilanz geprüft. Kein allgemeiner Nachweis für Umströmungen oder turbulente Strömungen bei diesen Zahlen.
+- SI-invariante Einheiten, benannte Reynolds-Bezüge, getrennte stationäre/zeitabhängige Navier–Stokes-Rechnung ohne pauschale Re-Sperre. Stokes ist ausdrücklich eine Kriechströmungsnäherung.
+- Zeitintegration: Anlauf, tatsächliche Zeitstempel, Massenbilanz und Erhaltung des entwickelten Kanals unter BE/BDF2 geprüft.
+- Hindernisnetz: Standardfall 175 Knoten, 283 Dreiecke, kleinster Winkel 20,156°. Qualitätsreparatur auf mehreren Netzstufen geprüft; neue Qualitätsnetze unter 8° werden abgelehnt.
+- Mehrere Elektroden/Erdung, Gesamtladungen und potentialfreie Leiter sowie getrennte Außenrandmodelle geprüft. Im Browser ein vollständiges Elektrodenpotential von 1000 auf 1200 V geändert und erfolgreich berechnet.
+- Chromium-Browserregression scripts/check-feldlabor-extended.cjs bestanden. Sämtliche elf Tool-Einstiege einschließlich Moody interaktiv bei 1440 und 390 Pixeln: tatsächlich geladene CSS-Regeln, Fachfarbe, Icongröße und Seitenbreite geprüft.
+- Einheitenwechsel und Re 2300 im Browser, mitlaufende Zeitsteuerung bei beiden Bildschirmbreiten, Tastatursteuerung, Wiedergabe/Anfang/Ende und Synchronisierung mit Grafik geprüft. Nach Änderungen sind alte Ergebnisse und Zeitsteuerung gesperrt.
+- PNG (1440 × 900), echtes Vektor-SVG mit Einheiten/Zeitpunkt und Zeitreihen-CSV heruntergeladen und geprüft. WebM unabhängig in einem Videoelement abgespielt: 1280 × 720, etwa 4,91 s. Videoabbruch, wiederhergestellter Zeitpunkt, freigegebene Eingaben, simulierter Aufnahmefehler und Browser ohne MediaRecorder geprüft. Keine externen Laufzeitabrufe in dieser Regression.
+- Die übliche lokale HTTP-Designprüfung scheitert an der Netzwerkisolierung des Testbrowsers. Die zusätzliche Regression beantwortet sämtliche Asset-Anfragen direkt aus dem vollständigen lokalen Build, ohne Netzwerk und ohne Änderung von Browser-Sicherheitsvorgaben. Der In-App-Browser bestätigt zusätzlich die Cloudflare-Vorschau.
+- Geprüfte Vorschau: https://d89dab14.werkzeugdeck.pages.dev/tools/feldlabor/ . Abschließende Ergänzung der Fachtheorie erläutert Re ≈ 2300 als Rohr-Richtwert und korrigiert die Beschreibung der auswählbaren Bezugslänge.
+- Kein Turbulenzmodell. Die Re-1000-Kavität und der kompakte Zylinderanlauf bei Re 100 bleiben Demonstrationen; es liegt kein vollständiger periodischer DFG-Kraftbenchmark vor.
+- Veröffentlichung verwendet ausschließlich den geprüften vollständigen statischen Build im bestehenden Cloudflare-Pages-Free-Projekt werkzeugdeck. Keine Actions, bezahlten Dienste oder Offlinepakete.
+
+Die folgenden Abschnitte dokumentieren ausschließlich ältere Veröffentlichungen.
+
 # 2D-Feldlabor: Prüfung und Veröffentlichung
 
 ## Erweiterung vom 11. Dezember 2026

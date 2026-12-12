@@ -1,69 +1,32 @@
-# 2D-Feldlabor – vier unabhängige Physikmodule
+# 2D-Feldlabor
 
-Allgemeines ebenes Feldwerkzeug im gemeinsamen Repository `FalkBornmann/Werkzeugdeck`. Einstieg nach dem gemeinsamen Build: `/tools/feldlabor/`.
+Vier unabhängige ebene Physikmodule im gemeinsamen Repository FalkBornmann/Werkzeugdeck. Öffentlicher Einstieg: /tools/feldlabor/.
 
-## Verfügbar
+## Aktueller Stand
 
-- Unabhängige Module für Elektrostatik, stationäre Wärmeleitung, lineare Elastizität und stationäre laminare Luftströmung. Keine Kopplung.
-- Mechanik: ebener Spannungs-/Dehnungszustand, E/ν, Volumenkräfte, Verschiebungen, Rollenlager, Flächenlasten und Druck; Von-Mises-Spannung, Lagerreaktionen, Kraft-/Momentenbilanz und ausdrücklich überhöhte Kontur.
-- CFD: inkompressible Navier–Stokes-Gleichungen (Lehrbereich Re ≤ 100) und Stokes-Gleichungen (Re ≤ 1), bezogen auf maximale Geschwindigkeit und größte Modellabmessung. Quadratische Geschwindigkeit und linearer Druck; Einlassprofile, Haftwände, natürlicher Druckauslass, globaler Massen- und lokaler Divergenzindikator.
-- Randbedingungen: Kanten durch einfache Klicks sammeln, auch über mehrere Konturen; Klick wiederholt = abwählen. Kantenliste mit Checkboxen und Auswahl glatter Konturketten. Benannte Gruppen speichern Kanten samt Konturstand und erkennen veraltete Zuordnungen. Gemischte Bedingungen werden ausdrücklich angezeigt; die gemeinsame Zuweisung ist ein rückgängig machbarer Schritt. Sichtbare Kürzel und Last-/Geschwindigkeitspfeile in Grafik und Export.
-- Getrennte Arbeitsschritte Geometrie, Randbedingungen und Ergebnisse. Modellprüfung mit anklickbaren Meldungen und Kantenmarkierung für fehlende Referenzen, unvollständige Lagerungen, Eckkonflikte, Strömungsgrenzen und veraltete Netzregeln. Ungültige Konturvorschläge werden markiert, aber nicht als gültiges Modell übernommen.
-- Rechtecke, polygonal angenäherte Kreise und freie Polygone; maßhaltige Eingabe und bearbeitbare Konturpunkte, Rasterfang, Zoom, Verschieben, Rückgängig/Wiederholen.
-- Ein äußeres Gebiet, vollständig innenliegende Materialien und Ausschnitte. Konturen dürfen sich weder berühren noch schneiden. Verschachtelte Materialien sind möglich; Bereiche innerhalb eines Ausschnitts nicht.
-- Eigene Randbedingungen je Modul: feste Werte, vorgegebene Zuflüsse/Randladungen; bei Wärme zusätzlich vorgegebener Wärmeübergang. Keine physikalische Kopplung.
-- SVG-Konturimport mit Gruppen-Transformationen, Formen und einzelnen geschlossenen Pfaden; Kurven werden segmentweise abgetastet. Zusammengesetzte Unterpfade vorher zerlegen. Referenzmaßstab ausdrücklich festlegen.
-- ASCII-DXF: geschlossene LWPOLYLINE ohne Bulge, geschlossene LINE-Ketten, CIRCLE. Keine Blöcke, Splines, Bögen, 3D-Daten oder alte POLYLINE-Entitäten. Importvorschau mit Maßen und ausdrücklicher Übernahme.
-- Versionierte JSON-Projekte, Punktabfrage, Randreaktionen, Quellen-/Randbilanz, Solver-Residuum und Vergleich einer feineren Netzstufe.
-- Lokale PNG-/SVG-Ausgabe des gewählten Darstellungszustands, CSV mit Knoten und elementweisen Feldern. Kein automatisches Offlinepaket.
-- Eigener Lernweg „Feldsimulation“, Wärme- und Werkstofftheorieintegration und zutreffende Datenverarbeitungshinweise. FEM ist das Verfahren; CFD ist das Anwendungsgebiet Strömung und verwendet hier ebenfalls FEM.
+- Elektrostatik: mehrere eigene Elektroden, geerdete Körper und Dielektrika in einem größeren Rechengebiet. Potentialfreie Leiter mit vorgegebener Gesamtladung; das gemeinsame Potential wird berechnet. Isolierender Außenrand, geerdete Umhüllung oder ausdrücklich angenäherter Robin-Fernfeldrand.
+- Stationäre Wärmeleitung mit Materialgebieten, Quellen, Randwerten, Flüssen und vorgegebenem Wärmeübergang.
+- Mechanik: lineare Elastizität, ebene Spannung/Dehnung, quadratische P2- oder ältere P1-Elemente, Lager, Verschiebungen, Druck und Flächenlasten; Von-Mises-Spannung, überhöhte Kontur und Reaktionen.
+- Strömung: inkompressible Navier–Stokes-Gleichungen, stationär oder zeitabhängig; Taylor–Hood P2/P1, Grad-Div und residualbasierte SUPG-Stabilisierung. Keine feste Reynolds-Obergrenze in Navier–Stokes. Die ausdrücklich gewählte Stokes-Näherung bleibt auf Kriechströmung begrenzt.
+- Reynolds-Bezug mit sichtbarer Länge und mittlerer oder maximaler Einlassgeschwindigkeit. Körperabmessung, Kanalhöhe oder eigene Länge. Die interne numerische Skalierung bleibt davon getrennt.
+- Umschaltbare Längen-, Geschwindigkeits-, Druck-, Viskositäts-, Zeit- und Potentialeinheiten. Projektwerte bleiben intern SI. Eingaben und Zeichnungsachsen rechnen sich beim Wechsel um.
+- BE/BDF2-Zeitintegration, automatische Schrittverkleinerung nach lokalem Transportmaß und Konvergenz, gespeicherte tatsächliche Zeitpunkte, feste gemeinsame Zeitsteuerung und lokaler Videoexport. Bis 4.000 interne Schritte und ungefähr 60 gespeicherte Zustände.
+- Kanten mit einzelnen Klicks sammeln, auch über mehrere Konturen; benannte Gruppen und gemeinsame Zuweisung. SVG-/ASCII-DXF-Konturimport, maßechte Grundformen, freie Polygone, Konturpunkte, Zoom, Rückgängig/Wiederholen.
+- Konforme Qualitätsvernetzung mit globaler/lokaler Größe, Diagonalwechseln, Glättung und Umkreis-/Randsegment-Reparatur. Zielwinkel standardmäßig 20°; neue Qualitätsnetze unter 8° werden nach Reparaturversuchen zurückgewiesen.
+- PNG und echtes Vektor-SVG bilden den gewählten Zustand ab. Ergebnis- und Zeitreihen-CSV separat. Video entsteht lokal als tatsächlich unterstütztes WebM/MP4, ohne Kamera oder Mikrofon.
 
-## Rechenkern und Grenzen
+## Grenzen
 
-Earcut 3.0.2 (lokal mitgeliefert, ISC; unveränderter Upstream-Code mit Herkunftskommentar) trianguliert zunächst validierte Konturen. T-Verbindungen werden beseitigt. Im neuen Standard steuern globale Basisgröße, Netzstufe und lokale Regeln die konforme Rot-Grün-Teilung. Regeln gelten für ausgewählte Kanten oder ganze Bereiche; eine Übergangsweite führt zur globalen Größe zurück. Lokale Diagonalwechsel und qualitätsgeprüfte innere Knotenglättung verbessern Winkel. Konturen und Materialgrenzen bleiben erhalten. Flächenbilanz und offene Innenkanten werden geprüft. Der Zielwinkel ist keine Garantie; scharfe Konturen können kleinere Winkel erzwingen. Unterschreitungen erscheinen orange in der Netzansicht. Jede Netzstufe halbiert die eingestellte Basisgröße. Alte Projekte behalten die bisherige gleichmäßige Verfeinerung.
+Re ≈ 2300 ist ein Orientierungswert für runde Rohrströmung, keine universelle Umschaltgrenze beliebiger 2D-Geometrien. Es gibt kein Turbulenzmodell. Eine konvergierte Rechnung und geschlossene Gesamtbilanz bestätigen keine räumliche oder zeitliche Auflösung. Netz, Zeit, örtliche Divergenz und Lage künstlicher Ränder unabhängig prüfen.
 
-Eigene skalare lineare FEM; sparse Matrix, Jacobi-vorkonditionierter konjugierter Gradient, relatives Residuum 1e-10, maximal 5000 Iterationen. Modellgrenzen: 20 Bereiche, 800 Konturpunkte, 32000 Dreiecke, 15000 Knoten; Dateien maximal 2 MB. Lokale Diagonalwechsel verbessern Netzwinkel innerhalb eines Materials, ohne die Kontur zu ändern; eine vollständige Qualitätsvernetzung ersetzen sie nicht. Ein Worker hält Berechnungen von der Oberfläche getrennt und kann beendet werden. Keine externen Laufzeitabrufe, Konten oder kostenpflichtigen Rechendienste.
+Analytische Kanalprofile sind bei Re 1000 und 2300 geprüft; dies zertifiziert keine Hindernisumströmung bei diesen Werten. Die Kavität bei Re 1000 ist eine numerische Demonstration. Das Zylinderbeispiel bei Re 100 ist ein kompakter Anlauf, kein validierter periodischer DFG-Kraftbenchmark.
 
-Materialwerte sind isotrop und innerhalb eines Bereichs konstant. Elektrostatik berücksichtigt lineare Dielektrika und vorgegebene Raumladungen; keine elektrische Leitung oder zeitabhängige Aufladung. Wärmeleitung ist stationär, ohne Strahlung/Phasenwechsel; h wird vorgegeben. Eindeutige Referenzen und nicht widersprüchliche Randwerte sind erforderlich. Reaktionen an gemeinsamen Randknoten werden für einzelne Kanten anteilig verteilt.
+Konstante isotrope Stoffwerte, keine Kopplung der Module, keine Kompressibilität, Plastizität, Kontakt-, Korona- oder Durchschlagsberechnung. Konturen dürfen sich nicht berühren oder schneiden. Leiter sind nicht vernetzte Innenkörper. Die Robin-Fernfeldoption ist nur eine Näherung für abklingende Felder; netto geladene ebene Systeme erfordern besondere Randprüfung.
 
-Mechanik: standardmäßig quadratische P2-Sechsknoten-Dreiecke mit Siebenpunktquadratur, linear veränderlicher Spannung und konsistenter Randlastintegration; optional weiterhin P1 mit konstanter Verzerrung. Punktabfrage und verformte Kontur berücksichtigen den quadratischen Ansatz, CSV enthält alle Mittelknoten und sechs Elementknoten. Spannungen im CSV sind am Schwerpunkt ausgewertet, angezeigte Maxima abgetastet. Sparse-PCG, maximal 30.000 Verschiebungsfreiheitsgrade. Rangprüfung der drei Starrkörperbewegungen. Kleine Verformungen, keine Plastizität und kein Kontakt; −1 < ν < 0,49. Im ebenen Dehnungszustand geht σz = ν(σx + σy) in die Von-Mises-Spannung ein.
+Ressourcen: 20 Bereiche, 800 Konturpunkte, 32.000 Dreiecke; skalare Module 15.000 Knoten, Mechanik 30.000 und CFD 9.000 gekoppelte Freiheitsgrade. Dateien höchstens 2 MB. Projektformat 4 liest Versionen 1–3; alte Projekte behalten gleichmäßige Vernetzung und P1-Mechanik.
 
-Strömung: Taylor-Hood-P2/P1, Siebenpunktquadratur, Grad-Div-Faktor 1, dimensionslose Skalierung, Picard/GMRES mit Blockvorkonditionierung: ILU(0) für den Geschwindigkeitsblock und ein angenähertes Druck-Schur-Komplement. CSR-Matrixprodukte werden wiederverwendet. Lineare Toleranz 1e-13 im vorkonditionierten System, zusätzliche unskalierte Residuumkontrolle. Höchstens 35 Picard-Schritte mit Unterrelaxation 0,7; maximal 1.800 GMRES-Schritte je Teilproblem. Höchstens 9.000 gekoppelte Freiheitsgrade. Keine Turbulenz, Kompressibilität, thermischer Auftrieb oder zeitabhängige Wirbelablösung. Ausschnitte sind undurchströmte Hindernisse; Innenmaterialien dort vor der Berechnung in Ausschnitte umstellen. Ein natürlicher Druckauslass setzt nicht unabhängig jeden Druckknoten auf einen festen Wert. Geschwindigkeit wird quadratisch abgefragt und mit allen Kantenmitten exportiert. Bei großer lokaler Divergenz trotz geschlossener Gesamtbilanz bleibt eine Netzstudie erforderlich.
+## Prüfung und Veröffentlichung
 
-Projektformat Version 3 speichert alle vier Module, Elementordnung, Netzparameter, lokale Regeln und Kantengruppen. Version 1 und 2 werden beim Öffnen erweitert und behalten ihre ursprüngliche gleichmäßige Vernetzung und P1-Mechanik. Der Netzvergleich unterstützt auch nicht verschachtelte Netze durch Auswertung der feineren Lösung an den gröberen Knoten. Die Modelle sind ausschließlich stationär, daher gibt es keine Simulationszeitleiste und keinen Videoexport.
+81 Modell-/Repositorytests im gemeinsamen Build einschließlich Moody interaktiv. Browserregression: scripts/check-feldlabor-extended.cjs prüft den vollständigen Build in eigenständigem Chromium mit lokal beantworteten Asset-Anfragen ohne Netzwerk. Sie umfasst alle Tool-Einstiege auf Desktop/Mobilgeräten, Einheiten, Re 2300, Körpereditor, Qualitätsnetz, Zeitsteuerung, Bild-/Datenexporte und Video einschließlich unabhängiger Wiedergabe, Abbruch und Fehlerfällen.
 
-## Lokal prüfen und öffnen
-
-Im Repository-Wurzelverzeichnis:
-
-```powershell
-node --test tests/*.test.mjs
-node scripts/build.mjs
-node scripts/serve-feldlabor.cjs
-```
-
-Dann `http://127.0.0.1:8898/tools/feldlabor/` öffnen. ES-Module und Worker benötigen HTTP; die HTML-Datei nicht direkt über `file://` öffnen. Der Server lauscht ausschließlich auf 127.0.0.1 und verändert keine Dateien.
-
-Browserprüfungen verwenden einen eigenständigen Chromium-Testbrowser, niemals Microsoft Edge:
-
-```powershell
-node scripts/check-feldlabor.cjs
-node scripts/check-design.cjs
-```
-
-`WERKZEUGDECK_PLAYWRIGHT` kann auf ein vorhandenes Playwright-Paket zeigen, `EIS_BROWSER` auf den Chromium-Testbrowser. Keine Installation oder Aktivierung von Actions, Codespaces, Packages, Git LFS oder kostenpflichtigen Diensten. Builds und Tests lokal; Veröffentlichung nur als geprüfter statischer Build auf Cloudflare Pages Free. Siehe zentrale AGENTS.md und docs/GITHUB-ORGANISATION.md.
-
-## Prüfstand der Erweiterung vom 11. Dezember 2026
-
-63 Modell- und Repositorytests bestanden; gemeinsamer statischer Build bestanden. Die neuen Tests prüfen Kantensammlung über mehrere Konturen, gemischte Bedingungen, atomare Zuweisung, Gruppenrundlauf und veraltete Referenzen, globale/lokale Netzgrößen, Konformität, Modellmeldungen, quadratische Mechanik und Blockvorkonditionierung. Ein quadratisches Verschiebungsfeld unter konstanter Volumenkraft wird auf zwei P2-Elementen exakt reproduziert. Im schlanken Kragträgerfall beträgt die Abweichung zur Balkenreferenz etwa 0,45 %, gegenüber etwa 90 % mit P1 auf demselben groben Netz. Das ist eine Referenzprüfung dieses Falls, keine allgemeine Genauigkeitsgarantie.
-
-Der bisherige Hindernisfall mit gleichmäßiger Vernetzung benötigt etwa 872 statt zuvor 8.651 GMRES-Iterationen. Die globale Massenbilanz schließt weiterhin; lokale Divergenz und Netzabhängigkeit bleiben gesondert zu prüfen. Einzelheiten und der jeweilige Veröffentlichungsstand stehen im [Prüfprotokoll](../../docs/FELDLABOR-PRUEFUNG.md).
-
-## Weitere Ausbauschritte
-
-1. Reale SVG-/DXF-Beispiele und komfortablere Punktbearbeitung prüfen.
-2. Materialbereiche mit gemeinsamen äußeren Kanten ermöglichen.
-3. Schnittprofile, Isolinien, manuelle Farbskala und Fallvergleich.
-4. Weitere unabhängige Referenzen für Kerben und Strömung. Keine Kopplung vorgesehen.
-
-Veröffentlicht und live geprüft: https://werkzeugdeck.pages.dev/tools/feldlabor/ . Produktion `fbc1af56-d35d-405e-902b-2c0808020aa6`, geprüfte Vorschau `1b021b5e-b475-4c0a-b338-4054e8fd11a9`. 20 Desktop-/Mobilprüfungen aller Tool-Einstiege und die neuen Bedienwege bestanden; PNG/SVG/P2-CSV heruntergeladen und geprüft. Die lokale Playwright-Suite ist vorbereitet, konnte in dieser Umgebung wegen blockiertem Loopback nicht ausgeführt werden.
+Prüfprotokoll: docs/FELDLABOR-PRUEFUNG.md. Tests und Builds lokal; vollständiger statischer Build auf dem bestehenden Cloudflare Pages Free. Kein kostenpflichtiger Rechendienst, keine GitHub Actions und kein automatisches Offlinepaket. Fachtheorie und Quellen stehen im Werkzeug sowie unter /bereiche/feldsimulation/theorie/.

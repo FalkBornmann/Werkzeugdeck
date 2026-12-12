@@ -43,7 +43,7 @@ test('stationary quiescent closed fluid has zero velocity and a pressure gauge',
 });
 test('flow rejects unbalanced closed inflow, unsupported Reynolds numbers and ambiguous interior materials',()=>{
   let p=example('channel');p.regions[0].boundaries.flow[1]=defaultBoundary('flow');assert.throws(()=>solve(p),/massenausgeglichen/);
-  p=example('channel');p.regions[0].boundaries.flow[3].x=1;assert.throws(()=>solve(p),/Reynolds/);
+  p=example('channel');p.flow.model='stokes';p.regions[0].boundaries.flow[3].x=1;assert.throws(()=>solve(p),/Reynolds/);
   p=example('channel');p.flow.model='stokes';assert.throws(()=>solve(p),/Reynolds/);
   p=example('inclusion');p.mode='flow';assert.throws(()=>solve(p),/Innenmaterialien/);
 });
@@ -52,12 +52,12 @@ test('flow around an obstacle keeps the quadratic wall velocities zero and close
   for(let n=0;n<r.velocityPoints.length;n++)if(hole.points.some((a,i)=>onSegment(r.velocityPoints[n],a,hole.points[(i+1)%hole.points.length])))near(Math.hypot(...r.velocity[n]),0,1e-12);
 });
 test('project version 1 migrates without mixing module settings; version 3 preserves vector boundary data',()=>{
-  const p=example();p.version=1;delete p.mechanics;delete p.flow;for(const r of p.regions){delete r.boundaries.mechanics;delete r.boundaries.flow;delete r.young;delete r.poisson;delete r.bodyX;delete r.bodyY;}const migrated=readProject(JSON.stringify(p));assert.equal(migrated.version,3);near(solve(migrated).max,100);
+  const p=example();p.version=1;delete p.mechanics;delete p.flow;for(const r of p.regions){delete r.boundaries.mechanics;delete r.boundaries.flow;delete r.young;delete r.poisson;delete r.bodyX;delete r.bodyY;}const migrated=readProject(JSON.stringify(p));assert.equal(migrated.version,4);near(solve(migrated).max,100);
   const loaded=readProject(JSON.stringify(example('channel')));assert.equal(loaded.regions[0].boundaries.flow[3].profile,'parabolic');near(probe(solve(loaded),[.05,.01]).field.vector[0],.002,1e-10);
 });
 test('mechanical mesh comparison checks signed vectors as well as displacement magnitudes',()=>{
   const p=example('tension'),a=solve(p);p.refinement++;const b=solve(p),delta=compareMeshes(a,b);assert.ok(delta.vectorMaxDifference<1e-9);assert.equal(delta.vectorUnit,'mm');
 });
 test('vector exports carry correct quantities, units, method and deformation factor',()=>{
-  for(const kind of ['tension','channel']){const p=example(kind),r=solve(p),csv=resultCSV(p,r),svg=svgDocument(render(p,{result:r,display:'gradient',deformation:1000}));assert.doesNotMatch(svg,/<image|NaN|Infinity/);assert.doesNotMatch(csv,/NaN|Infinity/);assert.match(svg,/<polygon/);assert.ok(vectorReport(p,r).length>100);if(kind==='tension'){assert.match(csv,/Von_Mises_MPa/);assert.ok(svg.includes('σᵥ (MPa)'));assert.ok(svg.includes('Verformte Kontur × 1.000'));const colors=[...svg.matchAll(/<polygon[^>]*fill="(rgb\([^"]+\))"/g)].map(m=>m[1]);assert.equal(new Set(colors).size,1,'roundoff must not create spurious stress colors');}else{assert.match(csv,/P2-Geschwindigkeitsknoten/);assert.match(csv,/Druck_Pa/);assert.match(svg,/CFD/);assert.match(svg,/\|v\| \(m\/s\)/);}}
+  for(const kind of ['tension','channel']){const p=example(kind),r=solve(p),csv=resultCSV(p,r),svg=svgDocument(render(p,{result:r,display:'gradient',deformation:1000}));assert.doesNotMatch(svg,/<image|NaN|Infinity/);assert.doesNotMatch(csv,/NaN|Infinity/);assert.match(svg,/<polygon/);assert.ok(vectorReport(p,r).length>100);if(kind==='tension'){assert.match(csv,/Von_Mises_MPa/);assert.ok(svg.includes('σᵥ (MPa)'));assert.ok(svg.includes('Verformte Kontur × 1.000'));const colors=[...svg.matchAll(/<polygon[^>]*fill="(rgb\([^"]+\))"/g)].map(m=>m[1]);assert.equal(new Set(colors).size,1,'roundoff must not create spurious stress colors');}else{assert.match(csv,/P2-Geschwindigkeitsknoten/);assert.match(csv,/Druck_Pa/);assert.match(svg,/CFD/);assert.match(svg,/\|v\| \(mm\/s\)/);}}
 });

@@ -38,7 +38,7 @@ test('preflight highlights invalid geometry and blocks stale local mesh referenc
   const q=example();q.meshing.local=[{id:'gone',size:.001,distance:.01,edges:captureEdges(q,new Set(['domain:0']))}];q.regions[0].points[0][0]=.001;assert.ok(inspectProject(q).some(v=>v.code==='stale-mesh'&&v.severity==='error'));
 });
 test('flow preflight reports missing outflow, unsupported Reynolds and ambiguous fluid interiors',()=>{
-  let p=example('channel');p.regions[0].boundaries.flow[1]=defaultBoundary('flow');assert.ok(inspectProject(p).some(v=>v.code==='flow-outlet'));p=example('channel');p.regions[0].boundaries.flow[3].x=1;assert.ok(inspectProject(p).some(v=>v.code==='reynolds'));p=example('inclusion');p.mode='flow';assert.ok(inspectProject(p).some(v=>v.code==='flow-material'));
+  let p=example('channel');p.regions[0].boundaries.flow[1]=defaultBoundary('flow');assert.ok(inspectProject(p).some(v=>v.code==='flow-outlet'));p=example('channel');p.flow.model='stokes';p.regions[0].boundaries.flow[3].x=1;assert.ok(inspectProject(p).some(v=>v.code==='reynolds'));p=example('inclusion');p.mode='flow';assert.ok(inspectProject(p).some(v=>v.code==='flow-material'));
 });
 test('P2 mechanics exactly reproduces a quadratic displacement with a constant volume force',()=>{
   const p=example('tension'),r=p.regions[0],A=.001,L=.1;p.refinement=0;p.meshing.size=1;p.mechanics.order=2;r.poisson=0;r.bodyX=2*r.young*A;r.boundaries.mechanics=r.points.map(()=>defaultBoundary('mechanics'));r.boundaries.mechanics[1]={type:'fixed',x:0,y:0,value:0};r.boundaries.mechanics[3]={type:'fixed',x:0,y:0,value:0};
@@ -56,7 +56,7 @@ test('block-preconditioned flow retains the reference solution and reduces obsta
   const p=example('obstacle');p.meshing.mode='uniform';const r=solve(p);assert.ok(r.iterations<1500,`${r.iterations} iterations`);assert.ok(r.balanceRelative<1e-8);assert.ok(r.relativeResidual<2e-7);assert.equal(probe(r,[.04,.01]),null);for(let n=0;n<r.velocityPoints.length;n++)if(p.regions[1].points.some((a,i)=>onSegment(r.velocityPoints[n],a,p.regions[1].points[(i+1)%16])))near(Math.hypot(...r.velocity[n]),0,1e-12);
 });
 test('project migration retains the old uniform/P1 behavior, v3 retains quality settings and rejects malformed references',()=>{
-  for(const version of [1,2]){const p=example('plate');p.version=version;const r=readProject(JSON.stringify(p));assert.equal(r.version,3);assert.equal(r.meshing.mode,'uniform');assert.equal(r.mechanics.order,1);}
+  for(const version of [1,2]){const p=example('plate');p.version=version;const r=readProject(JSON.stringify(p));assert.equal(r.version,4);assert.equal(r.meshing.mode,'uniform');assert.equal(r.mechanics.order,1);}
   const p=example();p.meshing.local=[{id:'local',size:.001,distance:.02,edges:captureEdges(p,new Set(['domain:0']))}];const r=readProject(JSON.stringify(p));assert.deepEqual(r.meshing,p.meshing);p.meshing.local[0].edges[0].edge=-1;assert.throws(()=>readProject(JSON.stringify(p)),/Kantenreferenz/);
 });
 test('SVG shows multiple selected edges and true vector BC symbols in the exported state',()=>{
