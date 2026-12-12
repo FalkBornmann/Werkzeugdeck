@@ -38,3 +38,9 @@ Keine zeitabhängige Simulation, daher kein Videoexport. Keine kostenpflichtigen
 - PNG und SVG des gezoomten Übergangsfalls heruntergeladen und lokal geprüft. PNG 1920 × 1140 px; SVG mit hochgestellten Exponenten, Vektorflächen und separaten Zweigen, ohne Rastereinbettung und nicht endliche Zahlen.
 - Geprüfte Vorschau: https://b59183cb.werkzeugdeck.pages.dev/tools/moody-interaktiv/
 
+## Bestätigter Live-Stand der Nachbesserung
+
+- Anwendungscode: `1525f75f8224e0b43d62f854c1ff23f82e679879`; Cloudflare-Produktion `54fa60c3-e500-4a8f-a82d-efb772e579d9`, Status erfolgreich, statisch ohne Functions.
+- Abschließende Live-Prüfung am 12. Dezember 2026: Re = 10⁸ und Re = 3000 sowie Zoom bedient. Potenzbeschriftungen und getrennte Übergangszweige vorhanden; bei Re = 3000 und ε/D = 0,001: λ_laminar = 0,02133, λ_Colebrook = 0,04441, Überblendung λ = 0,02985 ausdrücklich als Rechenannahme.
+- Desktop und 390 × 844 px Mobilansicht geprüft: kein horizontaler Seitenüberlauf; beide Stylesheets mit geladenen Regeln; Fachfarbe rgb(36, 62, 80); Aufgabenpiktogramm 22 × 22 px. Prüfung im In-App-Browser, ohne Microsoft Edge.
+- Zehn Moody-Modelltests abschließend erneut bestanden. Frühere Export- und Buildprüfungen siehe oben.
