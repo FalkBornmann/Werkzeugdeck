@@ -27,3 +27,14 @@ Keine zeitabhängige Simulation, daher kein Videoexport. Keine kostenpflichtigen
 - Live-Einstieg: https://werkzeugdeck.pages.dev/tools/moody-interaktiv/
 - Live-Prüfung bei 1280 und 390 px: Anfangsfall erfolgreich berechnet; beide Stylesheets mit tatsächlich geladenen CSS-Regeln; Fachfarbe rgb(36, 62, 80); Icon 22 × 22 px; kein horizontaler Seitenüberlauf.
 - Der zuvor veröffentlichte Feldlaborstand bleibt erhalten. Seine unveröffentlichten Erweiterungen sind nicht Bestandteil dieser Veröffentlichung.
+
+## Nachbesserung: Potenzachsen und Übergangsbereich (12. Dezember 2026)
+
+- Zehnerpotenzen mit hochgestellten Exponenten; Dekadenbeschriftung bevorzugt, Zwischengitter erhalten. Horizontale Beschriftungen halten mindestens 76 SVG-Einheiten Abstand. Rauheitswerte am rechten Rand werden mit 18 SVG-Einheiten Mindestabstand und Zuordnungslinien angeordnet.
+- Re 2300–4000: laminare Fortsetzung und turbulente Colebrook-Extrapolation separat gestrichelt; Überblendung gepunktet und als Rechenannahme bezeichnet. Das Band bei gewählter Rauheit ist ein Zweigvergleich, keine Sicherheitsgrenze oder Umschlagprognose.
+- Bei Übergangsbetriebspunkten Vergleich beider λ-Werte und beim Rohrmodell beider Strömungsverluste bei identischem Durchfluss, zusätzlich in CSV. Theorie und Primärquelle zu laminar-turbulenter Intermittenz ergänzt.
+- 83 Modell-/Repositorytests bestanden; nach der abschließenden Abstandskorrektur die zehn Moody-Tests und den vollständigen Build erneut erfolgreich geprüft.
+- Browserprüfung in der Vorschau: Re 10⁸, Re 3000, drei Zoomstufen, Übergang im Rohrmodell, Desktop und 390 px Mobilbreite. Keine überlappenden Achsen-/Rauheitsbeschriftungen; kein horizontaler Seitenüberlauf; CSS geladen, korrekte Fachfarbe und 22-px-Aufgabenpiktogramm.
+- PNG und SVG des gezoomten Übergangsfalls heruntergeladen und lokal geprüft. PNG 1920 × 1140 px; SVG mit hochgestellten Exponenten, Vektorflächen und separaten Zweigen, ohne Rastereinbettung und nicht endliche Zahlen.
+- Geprüfte Vorschau: https://b59183cb.werkzeugdeck.pages.dev/tools/moody-interaktiv/
+
