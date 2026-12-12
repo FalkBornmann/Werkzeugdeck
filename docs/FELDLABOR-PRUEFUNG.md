@@ -15,6 +15,15 @@ Prüfstand: 12. Dezember 2026.
 - Kein Turbulenzmodell. Die Re-1000-Kavität und der kompakte Zylinderanlauf bei Re 100 bleiben Demonstrationen; es liegt kein vollständiger periodischer DFG-Kraftbenchmark vor.
 - Veröffentlichung verwendet ausschließlich den geprüften vollständigen statischen Build im bestehenden Cloudflare-Pages-Free-Projekt werkzeugdeck. Keine Actions, bezahlten Dienste oder Offlinepakete.
 
+
+## Veröffentlichung vom 12. Dezember 2026
+
+- Anwendung und Modelltests: GitHub-Commit b171478cf431f26de031034369f66f0fdd5b4e96, aufbauend auf dem veröffentlichten Moody-Stand 70434ca64adbdd5c41bf6de483ac4a3d51837573.
+- Cloudflare Pages Free, Produktionsdeployment 58c74ea5-5a1f-4745-a8d5-af015bd96139: Status deploy/success. Vollständiger geprüfter Build mit elf Werkzeugen und 264 Assets; vorhandene Weiterleitungen mitgeliefert.
+- Öffentliche Adresse https://werkzeugdeck.pages.dev/tools/feldlabor/ nach Neuladen geprüft. Neue Einheiten-, Körper- und Zeitanalysefunktionen vorhanden.
+- Live-Kanal bei Re 2300 erfolgreich gerechnet: mittlere Einlassgeschwindigkeit 1,725 m/s, Kanalhöhe 0,02 m, maximal 2,5875 m/s, Druckabfall 0,09315 Pa; relatives Impulsresiduum 8,63e-12 und relative Massenbilanzabweichung 3,847e-11 Prozent. Keine Browserfehler oder Warnungen.
+- Keine universelle Re-Obergrenze oder Turbulenzumschaltung behauptet. Physikalische Gültigkeit und Auflösung bleiben geometrieabhängig.
+
 Die folgenden Abschnitte dokumentieren ausschließlich ältere Veröffentlichungen.
 
 # 2D-Feldlabor: Prüfung und Veröffentlichung
