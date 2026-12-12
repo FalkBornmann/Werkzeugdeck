@@ -19,3 +19,11 @@ Eigenständiges Werkzeug im gemeinsamen Repository, Einstieg `/tools/moody-inter
 Stationäres, inkompressibles, Newtonsches, einphasiges Modell im voll gefüllten Kreisrohr bei konstanten Stoffwerten und voll entwickelter Strömung. Übergang 2300–4000 ist eine gewählte Überblendung. Keine Kavitation, Kompressibilität, Druckstöße oder räumliche Strömungssimulation. Stoff- und Rauheitsvorgaben sind Richtwerte. Keine allgemeine Zertifizierung für praktische Anlagenauslegung.
 
 Keine zeitabhängige Simulation, daher kein Videoexport. Keine kostenpflichtigen Dienste oder automatischen Offlinepakete; GitHub Actions bleibt deaktiviert.
+
+## Veröffentlichung
+
+- Anwendungscode im gemeinsamen Repository: `a5c24c7cb440afc90530e90b570383a8487c5771`.
+- Produktion: `09067301-8a64-471a-b99f-610aee425a6b`, erfolgreich bestätigt; vollständiger statischer Stand mit 257 Dateien aus der geprüften Vorschau, vorhandene Inhaltsobjekte wiederverwendet.
+- Live-Einstieg: https://werkzeugdeck.pages.dev/tools/moody-interaktiv/
+- Live-Prüfung bei 1280 und 390 px: Anfangsfall erfolgreich berechnet; beide Stylesheets mit tatsächlich geladenen CSS-Regeln; Fachfarbe rgb(36, 62, 80); Icon 22 × 22 px; kein horizontaler Seitenüberlauf.
+- Der zuvor veröffentlichte Feldlaborstand bleibt erhalten. Seine unveröffentlichten Erweiterungen sind nicht Bestandteil dieser Veröffentlichung.
