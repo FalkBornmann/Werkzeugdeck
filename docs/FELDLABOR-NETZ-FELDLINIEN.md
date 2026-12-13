@@ -33,3 +33,9 @@ Keine kostenpflichtigen Dienste, Actions, Workflows oder automatischen Offlinepa
 Die Verbindung ist wieder verfügbar. Browserprüfung der Vorschau bestanden: Elektrodenbeispiel berechnet; bei Δφ = 100 V neun Potentialwerte, mit φ₀ = 50 V zehn Werte von 50 bis 950 V. Wechsel zu kV erhält Δφ = 0,1 kV und den physikalischen Zustand. SVG enthält 66 Feldlinien, zehn Potentiallinien und kV-Beschriftungen, keine Rastereinbettung oder nichtendliche Werte. PNG heruntergeladen, gültige Signatur und 1440 × 900 px; Projektdatei enthält die SI-Linieneinstellungen. Alle elf Tool-Einstiege bei 1280 und 390 px auf tatsächlich geladene Styles, Fachfarben, 22 × 22 px Piktogramme und fehlenden horizontalen Überlauf geprüft.
 
 Der aktuelle Hauptzweig wurde unter Erhalt der zwischenzeitlichen Änderungen an einem anderen Werkzeug integriert; vollständiger statischer Build und alle 90 Modell-/Repositorytests bestanden. Die genannten offenen Prüfungen sind damit abgeschlossen, ausgenommen ein erneutes Öffnen der heruntergeladenen Projektdatei im Browser (Projekt-Roundtrip ist per Modelltest geprüft).
+
+## Bestätigte Produktion
+
+Am 13. Dezember 2026 veröffentlicht: Quellstand `852830e269a66f613e947081cbd86f407cba028b`, Cloudflare-Deployment `001c2b13-dff7-4853-99eb-953538d24183`, erfolgreich und ohne Functions, 267 statische Dateien. Der zwischenzeitlich veröffentlichte andere Werkzeugstand bleibt erhalten.
+
+Live-Prüfung an https://werkzeugdeck.pages.dev/tools/feldlabor/: Elektrodenbeispiel auf Netzstufe 5 berechnet, 8.271 Knoten und 16.062 Dreiecke, kleinster Winkel 30°, relatives Solver-Residuum 9,53·10⁻¹¹. Δφ = 100 V zeigt neun Äquipotentialwerte; Feldlinien und Netz sichtbar, keine Linienwarnung, gemeinsame Styles tatsächlich geladen.
