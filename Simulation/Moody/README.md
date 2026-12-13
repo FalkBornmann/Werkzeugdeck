@@ -11,3 +11,5 @@ Grenzen: stationär, Newtonsch, einphasig, konstante Stoffwerte, voll gefülltes
 Alle Rechnungen und Exporte laufen lokal, ohne KI-Aufruf oder externe Bibliotheken. Statisches Hosting auf Cloudflare Pages Free. Ausschließlich gemeinsames Repository `FalkBornmann/Werkzeugdeck`, Budget 0 USD, keine Actions, Codespaces, Packages, Git LFS, Workflows oder kostenpflichtigen Dienste. Kein automatisches Offlinepaket. Projektdateien maximal 200 kB.
 
 Prüfen: `npm test`, `npm run build`, `node scripts/check-moody.cjs`, `node scripts/check-design.cjs`. Browserprüfungen nur Chromium oder In-App-Browser, niemals Microsoft Edge. Fachtheorie: `content/moodytheory.mjs`, eingebunden in `content/theory.mjs`. Quellen werden in der Anwendung eingeordnet.
+
+Zusätzliche Schieberegler sind mit sämtlichen Zahlenfeldern synchronisiert. Die Reglerbereiche dienen der Bedienung; exakte Eingaben bleiben erhalten. Positive Größen mit großem Wertebereich verwenden logarithmische Skalen, Mengen und Rauheiten erreichen 0, Höhe und Druckvorgabe erlauben auch negative Werte. Einheitenwechsel und Auslegungssperren gelten für beide Eingabewege.

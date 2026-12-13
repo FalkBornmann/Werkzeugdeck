@@ -620,7 +620,8 @@
         "graphics.js",
         "style.css",
         "tool-theme.css",
-        "export-menu.js"
+        "export-menu.js",
+        "sliders.js"
       ],
       "aliases": []
     }

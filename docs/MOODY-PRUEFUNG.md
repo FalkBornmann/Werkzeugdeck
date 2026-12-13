@@ -44,3 +44,12 @@ Keine zeitabhängige Simulation, daher kein Videoexport. Keine kostenpflichtigen
 - Abschließende Live-Prüfung am 12. Dezember 2026: Re = 10⁸ und Re = 3000 sowie Zoom bedient. Potenzbeschriftungen und getrennte Übergangszweige vorhanden; bei Re = 3000 und ε/D = 0,001: λ_laminar = 0,02133, λ_Colebrook = 0,04441, Überblendung λ = 0,02985 ausdrücklich als Rechenannahme.
 - Desktop und 390 × 844 px Mobilansicht geprüft: kein horizontaler Seitenüberlauf; beide Stylesheets mit geladenen Regeln; Fachfarbe rgb(36, 62, 80); Aufgabenpiktogramm 22 × 22 px. Prüfung im In-App-Browser, ohne Microsoft Edge.
 - Zehn Moody-Modelltests abschließend erneut bestanden. Frühere Export- und Buildprüfungen siehe oben.
+
+## Synchronisierte Schieberegler (13. Dezember 2026)
+
+- Zwölf Zahlen-/Reglerpaare: Dichte, Viskosität, Durchmesser, Länge, Durchfluss/Geschwindigkeit, absolute Rauheit, Einzelverluste, Höhe, Druckvorgabe, Rauheitsspanne, Re und relative Rauheit. Zahlenfelder behalten ihre volle Eingabepräzision.
+- Logarithmische Skalen für große Wertebereiche; mengenartige Größen erreichen 0. Höhe und Druckvorgabe verwenden eine vorzeichenbehaftete logarithmische Skala um 0. Sichtbare Bereiche und physikalische Wertbeschreibungen für Hilfstechnologien.
+- Volumeneinheiten wechseln bei unverändertem physikalischem Durchfluss und unveränderter Reglerposition. Stoff-/Materialvorgaben, Ergebnisse inverser Auslegung und Zurücksetzen synchronisieren beide Eingabewege. Gesuchte Größen sind auch am Regler gesperrt; ungültige Zahlenfelder sperren ihren Regler.
+- Vollständiger statischer Build und 85 Modell-/Repositorytests bestanden, darunter Null-/Vorzeichenfälle und physikalisch invariante Volumeneinheiten.
+- Browserprüfung der Vorschau: alle zwölf Regler vorhanden; Tastaturänderungen aktualisieren Werte und Berechnung; exakte Eingabe 25,123456789 mm unverändert; Einheit m³/h → L/min erhält Reglerposition; Volumenstrom-, Durchmesser- und Längenauslegung sperren den passenden Regler; Q = 0, negative Höhe, leeres Zahlenfeld, Glycerinvorgabe sowie Re-/Rauheitsendpunkte geprüft.
+- Mobil 390 × 844: kein horizontaler Seitenüberlauf, 44 px Reglerhöhe, geladene CSS-Regeln, richtige Fachfarbe, 22-px-Aufgabenpiktogramm. Keine Browserfehler beobachtet. Vorschau: https://dc66f0c5.werkzeugdeck.pages.dev/tools/moody-interaktiv/
