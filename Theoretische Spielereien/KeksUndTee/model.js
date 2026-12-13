@@ -8,6 +8,23 @@ export const foods = {
   cantuccini: {name:'Cantuccini',length:65,thickness:22,breadth:25,D:.65,porosity:.35,initial:.02,density:750,strength:250000,soften:10}
 };
 export const liquids = {milch:{name:'Milch',factor:.65,density:1030},tee:{name:'Tee',factor:1,density:1000}};
+export function christmas(d=new Date()){
+  return d.getMonth()===11 || (d.getMonth()===0 && d.getDate()<=6);
+}
+export const winterFoods={
+  spekulatius:{name:'Spekulatius',length:75,thickness:5,breadth:35,D:1.55,porosity:.39,initial:.02,density:710,strength:145000,soften:10},
+  lebkuchen:{name:'Lebkuchen',length:70,thickness:18,breadth:45,D:1.25,porosity:.51,initial:.14,density:510,strength:45000,soften:7},
+  zimtstern:{name:'Zimtstern',length:45,thickness:10,breadth:32,D:.32,porosity:.2,initial:.12,density:880,strength:105000,soften:6},
+  kipferl:{name:'Vanillekipferl',length:55,thickness:11,breadth:14,D:.85,porosity:.38,initial:.03,density:620,strength:35000,soften:9},
+  stollen:{name:'Christstollen',length:80,thickness:22,breadth:50,D:.5,porosity:.34,initial:.18,density:720,strength:38000,soften:5}
+};
+export const winterDrinks={
+  gewuerztee:{name:'Gewürztee',factor:1,density:1000},
+  punsch:{name:'Kinderpunsch',factor:.82,density:1040},
+  gluehwein:{name:'Glühwein',factor:.9,density:1020},
+  kakao:{name:'Heißer Kakao',factor:.48,density:1060}
+};
+Object.assign(liquids,winterDrinks);
 export function validate(p) {
   const ranges={length:[10,150],thickness:[2,60],breadth:[5,120],D:[.05,15],porosity:[.1,.85],initial:[0,.8],density:[100,1500],strength:[1000,1000000],soften:[0,20],angle:[0,90],depth:[0,250],down:[0,60],hold:[0,180],up:[0,60],after:[10,1800]};
   for(const [k,[a,b]] of Object.entries(ranges)) if(!Number.isFinite(p[k])||p[k]<a||p[k]>b) throw new Error(`Ungültiger Parameter ${k}: erlaubt ${a} bis ${b}.`);

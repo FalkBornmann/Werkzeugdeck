@@ -1,16 +1,51 @@
 import './export-menu.js';
 import {mountTimelineDock} from './timeline-dock.js';
 import './svg-context.js';
-import {foods} from './model.js';
+import {foods as regularFoods, winterFoods, winterDrinks, liquids, christmas} from './model.js';
 import {saturationProfile} from './profile.js';
 const $=id=>document.getElementById(id),fmt=(n,d=1)=>n.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
 const ids=['length','thickness','breadth','D','porosity','initial','density','strength','soften','angle','depth','down','hold','up','after'];
 const timelineDock = mountTimelineDock(document.getElementById('time-controls'));
 let result=null, worker=null, playing=false,previousTime=0,playTime=0,fall=0;
+const festive = christmas();
+const foods = festive ? {...regularFoods,...winterFoods} : regularFoods;
+if(festive){
+  document.querySelector('header').classList.add('christmas');
+  document.querySelector('.hero-mark').innerHTML='<div class="mug">❄︎</div>';
+  document.querySelector('.eyebrow').textContent='WEIHNACHTSBÄCKEREI';
+  document.querySelector('.hero p:last-child').textContent='Wie lange hält der Spekulatius im Gewürztee, bevor er bricht?';
+  document.querySelector('.tags span:nth-child(2)').textContent=Object.keys(foods).length+' Speisen · '+Object.keys(liquids).length+' Flüssigkeiten';
+  $('winter').hidden=false;
+  for(const [key,l] of Object.entries(winterDrinks)){
+    $('liquid').add(new Option(l.name+' · idealisiert',key));
+    const item=document.createElement('li');
+    item.textContent=l.name+' · Faktor '+fmt(l.factor,2)+' · '+l.density+' kg/m³';
+    $('winter-data').append(item);
+  }
+  for(const button of $('winter').querySelectorAll('button')){
+    button.onclick=()=>{
+      $('food').value=button.dataset.food;
+      $('liquid').value=button.dataset.drink;
+      $('fracture').checked=true;
+      foodDefaults();
+      calculate();
+    };
+  }
+}
+function challenge(){
+  const output=$('challenge');
+  output.textContent='';
+  if(!festive || !result || !(result.p.food in winterFoods))return;
+  const peak=Math.max(...result.snapshots.map(s=>s.mean));
+  output.textContent=!result.p.fracture?'Für die Weihnachtsaufgabe den Modellbruch aktivieren.':
+    result.broken?'Gebrochen bei '+fmt(result.broken.t)+' s. Versuch es mit kürzerer Haltezeit.':
+    peak>=.6?'Geschafft! Mindestens 60 % Sättigung ohne Bruch.':
+    'Noch unter 60 %. Höchste mittlere Sättigung im Durchlauf: '+fmt(Math.floor(peak*1000)/10)+' %.';
+}
 for(const [key,f] of Object.entries(foods)){const o=document.createElement('option');o.value=key;o.textContent=f.name+' · Lehrdatensatz';$('food').append(o);}
 function foodDefaults(){for(const id of ids)if(id in foods[$('food').value])$(id).value=foods[$('food').value][id];dirty();}
 function parameters(){return {...Object.fromEntries(ids.map(id=>[id,Number($(id).value)])),food:$('food').value,liquid:$('liquid').value,fracture:$('fracture').checked};}
-function dirty(){if(result){$('status').textContent='Eingaben geändert – bitte neu berechnen. Angezeigt bleibt der letzte Durchlauf.';$('status').className='';}}
+function dirty(){$('challenge').textContent='';if(result){$('status').textContent='Eingaben geändert – bitte neu berechnen. Angezeigt bleibt der letzte Durchlauf.';$('status').className='';}}
 function stop(){playing=false;$('play').textContent='▶ Abspielen';}
 function calculate(){
   if(!$('settings').reportValidity())return;
@@ -21,7 +56,7 @@ function calculate(){
   worker.onmessage=e=>{
     if(e.data.error){$('status').textContent=e.data.error;$('status').className='error';worker.terminate();return;}
     if('progress'in e.data){$('status').textContent=`Berechnung läuft … ${Math.round(e.data.progress*100)} %`;return;}
-    result=e.data.result;worker.terminate();worker=null;fall=0;$('timeline').max=result.snapshots.length-1;$('timeline').value=0;
+    result=e.data.result;challenge();worker.terminate();worker=null;fall=0;$('timeline').max=result.snapshots.length-1;$('timeline').value=0;
     for (const id of ['profile-offset', 'profile-slider']) {
       document.getElementById(id).max = result.p.thickness;
       document.getElementById(id).value = result.p.thickness / 2;
@@ -46,7 +81,7 @@ function drawScene(context = null){
   c.clearRect(0,0,W,H);c.fillStyle='#f8faf9';c.fillRect(0,0,W,H);
   const scale=Math.min(5.3,380/(vert+p.depth+20),650/Math.max(hor,30)),waterY=70+vert*scale;
   c.fillStyle=p.liquid==='milch'?'#e4eeec':'#eedec3';c.fillRect(0,waterY,W,H-waterY);c.strokeStyle='#80a9aa';c.lineWidth=2;c.beginPath();c.moveTo(0,waterY);c.lineTo(W,waterY);c.stroke();
-  c.fillStyle='#526e79';c.font='16px system-ui';c.fillText(p.liquid==='milch'?'MILCH':'TEE',30,waterY+30);c.font='13px system-ui';c.fillText('Flüssigkeitsspiegel',30,waterY-13);
+  c.fillStyle='#526e79';c.font='16px system-ui';c.fillText(liquids[p.liquid].name.toUpperCase(),30,waterY+30);c.font='13px system-ui';c.fillText('Flüssigkeitsspiegel',30,waterY-13);
   const originX=W/2+p.length*sn*scale/2,originY=waterY+(f.depth-p.length*cs-p.thickness*sn/2)*scale;
   const xy=(x,y)=>[originX+scale*(x*cs-y*sn),originY+scale*(x*sn+y*cs)];
   const point=(x,y)=>{const v=xy(x,y);c.lineTo(...v);};
