@@ -12,8 +12,10 @@ Vier unabhängige ebene Physikmodule im gemeinsamen Repository FalkBornmann/Werk
 - Umschaltbare Längen-, Geschwindigkeits-, Druck-, Viskositäts-, Zeit- und Potentialeinheiten. Projektwerte bleiben intern SI. Eingaben und Zeichnungsachsen rechnen sich beim Wechsel um.
 - BE/BDF2-Zeitintegration, automatische Schrittverkleinerung nach lokalem Transportmaß und Konvergenz, gespeicherte tatsächliche Zeitpunkte, feste gemeinsame Zeitsteuerung und lokaler Videoexport. Bis 4.000 interne Schritte und ungefähr 60 gespeicherte Zustände.
 - Kanten mit einzelnen Klicks sammeln, auch über mehrere Konturen; benannte Gruppen und gemeinsame Zuweisung. SVG-/ASCII-DXF-Konturimport, maßechte Grundformen, freie Polygone, Konturpunkte, Zoom, Rückgängig/Wiederholen.
-- Konforme Qualitätsvernetzung mit globaler/lokaler Größe, Diagonalwechseln, Glättung und Umkreis-/Randsegment-Reparatur. Zielwinkel standardmäßig 20°; neue Qualitätsnetze unter 8° werden nach Reparaturversuchen zurückgewiesen.
+- Freie konturtreue Delaunay-Vernetzung mit globaler/lokaler Größe, Off-Center-/Umkreispunkten, Randsegmentteilung und qualitätsgeprüfter Glättung ohne Hintergrundraster. Zielwinkel standardmäßig 20°; neue Qualitätsnetze unter 8° werden nach Reparaturversuchen zurückgewiesen.
 - PNG und echtes Vektor-SVG bilden den gewählten Zustand ab. Ergebnis- und Zeitreihen-CSV separat. Video entsteht lokal als tatsächlich unterstütztes WebM/MP4, ohne Kamera oder Mikrofon.
+
+- Elektrostatik: getrennt schaltbare Feldlinien mit Richtungspfeilen und Äquipotentiallinien mit frei wählbarem Δφ und φ₀. Einheitenwechsel und Projektdateien erhalten die SI-Werte; PNG/SVG übernehmen dieselbe Ansicht. Linien folgen dem gelösten P1-Feld, ohne Glättung über Materialgrenzen; Startabstände sind keine Flussgewichtung.
 
 ## Grenzen
 
@@ -30,3 +32,7 @@ Ressourcen: 20 Bereiche, 800 Konturpunkte, 32.000 Dreiecke; skalare Module 15.00
 81 Modell-/Repositorytests im gemeinsamen Build einschließlich Moody interaktiv. Browserregression: scripts/check-feldlabor-extended.cjs prüft den vollständigen Build in eigenständigem Chromium mit lokal beantworteten Asset-Anfragen ohne Netzwerk. Sie umfasst alle Tool-Einstiege auf Desktop/Mobilgeräten, Einheiten, Re 2300, Körpereditor, Qualitätsnetz, Zeitsteuerung, Bild-/Datenexporte und Video einschließlich unabhängiger Wiedergabe, Abbruch und Fehlerfällen.
 
 Prüfprotokoll: docs/FELDLABOR-PRUEFUNG.md. Tests und Builds lokal; vollständiger statischer Build auf dem bestehenden Cloudflare Pages Free. Kein kostenpflichtiger Rechendienst, keine GitHub Actions und kein automatisches Offlinepaket. Fachtheorie und Quellen stehen im Werkzeug sowie unter /bereiche/feldsimulation/theorie/.
+
+Die Erweiterung mit freiem Netz und elektrischen Linien ist in einer Cloudflare-Vorschau bereitgestellt. 88 lokale Modell-/Repositorytests und der vollständige statische Build sind bestanden; Browser-, Mobil- und Downloadprüfung dieser Erweiterung stehen nach Verbindungsabbruch noch aus. Einzelheiten: docs/FELDLABOR-NETZ-FELDLINIEN.md.
+
+Abschluss am 13. Dezember 2026: Browser-, Mobil- und Grafikdownloadprüfungen erfolgreich; integrierter vollständiger Build und 90 Modell-/Repositorytests bestanden. Aktueller Prüfstand: docs/FELDLABOR-NETZ-FELDLINIEN.md.
