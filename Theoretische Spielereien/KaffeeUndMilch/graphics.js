@@ -21,7 +21,7 @@ function mixColor(first, second, fraction) {
   });
   return '#'+channels.join('');
 }
-function cup(s, curve, t, index, width) {
+function cup(s, curve, t, index, width, christmas) {
   const mixed = t >= curve.add && s.dose > 0;
   const volume = s.volume + (mixed ? s.dose : 0);
   const level = 96 - 56 * volume / s.size;
@@ -35,12 +35,21 @@ function cup(s, curve, t, index, width) {
   const textSize = width < 155 ? 11 : 13;
   const isGlass = s.vessel==='glass', isTravel = ['travel','ideal'].includes(s.vessel);
   const shape = isTravel ? 'M19 36 H78 L70 100 H27 Z' : 'M13 36 H79 L74 88 Q72 100 60 100 H33 Q20 100 18 88 Z';
+  const festive=christmas && s.vessel==='china';
+  const decoration=festive
+    ? '<g data-winter-mug="" transform="translate(46 76)" fill="none" stroke="#fff1d2" stroke-width="1.5" stroke-linecap="round">'+
+      [0,60,120].map(angle=>'<path transform="rotate('+angle+')" d="M0 -13V13 M-4 -9L0 -5L4 -9 M-4 9L0 5L4 9"/>').join('')+
+      '<circle cx="-22" cy="8" r="1.5" fill="#fff1d2"/><circle cx="20" cy="9" r="1.5" fill="#fff1d2"/></g>'
+    : '';
+  const shading=festive
+    ? '<path d="'+shape+'" fill="url(#porcelain-'+name+')" opacity=".24"/>'
+    : '';
   const handle = !isGlass && !isTravel ? '<path d="M78 46 C109 38 105 76 76 78" fill="none" stroke="'+ink+'" stroke-width="6"/>' : '';
   const lid = s.cover==='lid' ? '<rect x="10" y="31" width="73" height="7" rx="3" fill="'+ink+'"/>' : '';
   return '<g transform="translate('+round(index*(width+8))+',0)"><rect x="1" y="1" width="'+(width-2)+'" height="'+(narrow?194:134)+'" rx="12" fill="'+(index?'#eef5f6':'#f8eee4')+'"/>'+
     label(12,23,'Tasse '+name+' · '+clock(curve.add)+' min','font-size="'+textSize+'" font-weight="bold" fill="'+ink+'"')+
-    '<g transform="translate('+x+',0)"><defs><clipPath id="vessel-'+name+'"><path d="'+shape+'"/></clipPath></defs>'+handle+
-    '<path d="'+shape+'" fill="#fff9ef" stroke="'+ink+'" stroke-width="3"/><g clip-path="url(#vessel-'+name+')"><rect x="13" y="'+level+'" width="66" height="'+(100-level)+'" fill="'+fill+'"/><ellipse cx="46" cy="'+level+'" rx="34" ry="3" fill="'+mixColor(fill,'#ffffff',0.15)+'"/></g><path d="'+shape+'" fill="none" stroke="'+ink+'" stroke-width="3"/>'+lid+'</g>'+
+    '<g transform="translate('+x+',0)"><defs><linearGradient id="porcelain-'+name+'" x1="0" x2="1"><stop offset="0" stop-color="#fff8e9"/><stop offset=".45" stop-color="#fffdf7"/><stop offset="1" stop-color="#bda37f"/></linearGradient><clipPath id="vessel-'+name+'"><path d="'+shape+'"/></clipPath></defs>'+handle+
+    '<path d="'+shape+'" fill="#fff9ef" stroke="'+ink+'" stroke-width="3"/><g clip-path="url(#vessel-'+name+')"><rect x="13" y="'+level+'" width="66" height="'+(100-level)+'" fill="'+fill+'"/><ellipse cx="46" cy="'+level+'" rx="34" ry="3" fill="'+mixColor(fill,'#ffffff',0.15)+'"/></g><path d="'+shape+'" fill="none" stroke="'+ink+'" stroke-width="3"/>'+shading+decoration+lid+'</g>'+
     label(textX,baseY,num(curve.at(t))+' °C','font-size="24" font-weight="bold"')+
     label(textX,baseY+19,volume+' ml','font-size="'+textSize+'"')+
     label(textX,baseY+37,liquids[s.base].name,'font-size="'+textSize+'"')+
@@ -49,7 +58,7 @@ function cup(s, curve, t, index, width) {
 export function drawScene(svg,model,t,width) {
   const w = (width-8)/2, h = w<270 ? 195 : 135;
   const caption=vessels[model.s.vessel].name+' · '+model.s.air+' °C Umgebung · '+clock(t)+' min';
-  frame(svg,width,h+28,model.curves.map((c,i)=>cup(model.s,c,t,i,w)).join('')+label(4,h+20,caption,'font-size="13"'),caption);
+  frame(svg,width,h+28,model.curves.map((c,i)=>cup(model.s,c,t,i,w,model.christmas)).join('')+label(4,h+20,caption,'font-size="13"'),caption);
 }
 export function drawPlot(svg, model, t, width) {
   const {s, curves, paths, end} = model;

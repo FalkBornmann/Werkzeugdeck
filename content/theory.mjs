@@ -2,7 +2,7 @@ import {moodyChapter,moodySources} from './moodytheory.mjs';
 import {fieldTheory,fieldHeatChapter,mechanicsChapter} from './feldtheory.mjs';
 export const theory = {
   waermeuebertragung: {
-    updated:'12. Dezember 2026',
+    updated:'14. Dezember 2026',
     intro:'Warum kühlt eine offene Tasse ab? Verfolge zunächst die gespeicherte Wärmeenergie, dann die Mischung und schließlich den Wärmeaustausch mit der Umgebung. An zwei Tassen lässt sich untersuchen, wann allein der Zugabezeitpunkt einen Unterschied macht.',
     sources:[
       {id:'ethanol',title:'NIST Chemistry WebBook · Ethanol',url:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C64175&Units=SI&Mask=2#Thermo-Condensed',role:'Messdaten zur temperaturabhängigen Wärmekapazität von reinem Ethanol. Kontext für Stoffeinflüsse. Die Werte für Glühwein, Rum und Amaretto sind geschätzte Lehrprofile.'},
@@ -279,7 +279,7 @@ theory.waermeuebertragung.chapters.push({
     'Am Weihnachtsmarkt bestimmt die kalte Außenluft auch die Temperatur einer wartenden Portion. In der Einstellung „Portion in der Umgebung“ kann der Rum vor seiner Zugabe abkühlen. Für warm gehaltene oder erst zum Eingießen bereitgestellte Portionen eignet sich eine konstant vorgegebene Zugabetemperatur.'
   ],
   equation:'Cᵢ = Vᵢ (ρ cₚ)ᵢ · Tₘ = (C₁T₁ + C₂T₂)/(C₁ + C₂)',
-  detail:'ρ cₚ ist die volumetrische Wärmekapazität in J/(ml K). Lehrwerte für Glühwein, Kakao, Früchtepunsch, Orangensaft, Rum und Amaretto sind 3,9 / 3,8 / 4,0 / 3,9 / 3,5 / 3,6 J/(ml K). Das Modell vernachlässigt Mischungswärme, Volumenkontraktion und die zeitliche Änderung der Zusammensetzung durch bevorzugte Alkoholverdunstung. Alkoholgehalt und Windwirkung werden nicht berechnet. Die Flüssigkeitsfarben sind schematisch.',
+  detail:'ρ cₚ ist die volumetrische Wärmekapazität in J/(ml K). Lehrwerte für Glühwein, Kakao, Früchtepunsch, Orangensaft, Rum und Amaretto sind 3,9 / 3,8 / 4,0 / 3,9 / 3,5 / 3,6 J/(ml K). Das Modell vernachlässigt Mischungswärme, Volumenkontraktion und die zeitliche Änderung der Zusammensetzung durch bevorzugte Alkoholverdunstung. Alkoholgehalt und Windwirkung werden nicht berechnet. Die Flüssigkeitsfarben sind schematisch. Die Wintergetränke im Tassenexperiment werden jährlich vom 1. Dezember bis einschließlich 6. Januar nach dem Gerätedatum in der Zeitzone Europe/Berlin angeboten.',
   tools:['kaffee-und-milch'],
   sources:['cooling','ferreira','ethanol']
 });

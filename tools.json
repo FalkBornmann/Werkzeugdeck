@@ -165,7 +165,7 @@
       "id": "kaffee-und-milch",
       "title": "Kaffee & Milch",
       "status": "available",
-      "description": "Milch sofort oder später? Vergleiche zwei Tassen mit Kaffee, Kakao oder Glühwein mit Schuss und erkunde Zugabezeit, Gefäß und Temperatur.",
+      "description": "Zwei Tassen, zwei Zeitpunkte. Vergleiche die Temperatur beim ersten Schluck und erkunde Zugabezeit, Gefäß und Füllmenge.",
       "domains": [
         "waermeuebertragung"
       ],
@@ -179,13 +179,7 @@
         "Thermodynamik",
         "Abkühlung",
         "Mischtemperatur",
-        "Alltagsphysik",
-        "Weihnachten",
-        "Glühwein",
-        "Rum",
-        "Amaretto",
-        "Kakao",
-        "Punsch"
+        "Alltagsphysik"
       ],
       "repository": "FalkBornmann/Werkzeugdeck",
       "sourceDirectory": "Theoretische Spielereien/KaffeeUndMilch",
@@ -198,7 +192,8 @@
         "tool-theme.css",
         "timeline-dock.js",
         "timeline-dock.css",
-        "export-menu.js"
+        "export-menu.js",
+        "season.js"
       ],
       "aliases": []
     },

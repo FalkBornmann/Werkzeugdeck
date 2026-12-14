@@ -1,11 +1,13 @@
 import {defaults, experiments, liquids, simulate, series} from './model.js';
 import {drawScene, drawPlot, saveSvgView, num, clock} from './graphics.js';
 import {mountTimelineDock} from './timeline-dock.js';
+import {isChristmasSeason, seasonalChoices} from './season.js';
 
 const ui = id => document.getElementById(id);
 const form=ui('settings'), plot=ui('plot'), scene=ui('scene'), time=ui('time'), controls=ui('transport');
 const dock=mountTimelineDock(controls);
 let model, position=0, playback=0, marker=null, recording=false, exportsPanel;
+let christmas=null;
 const layoutWidth=()=>Math.max(265,Math.round(scene.parentElement.clientWidth));
 function draw() {
   if (!model) return;
@@ -38,6 +40,7 @@ function calculate() {
   if(recording) return;
   pause();
   const s=readForm();
+  ui('dose-label').textContent=['rum','amaretto'].includes(s.extra)?'Schuss (ml)':'Zugabe (ml)';
   const alcoholic=liquids[s.base].alcoholic || (s.dose>0 && liquids[s.extra].alcoholic);
   ui('drink-note').textContent=alcoholic
     ? 'Lehrmodell für die Temperatur. Rezeptur und Alkoholgehalt werden nicht berechnet. Alkoholverdunstung und Mischungswärme sind nicht aufgelöst.'
@@ -53,7 +56,7 @@ function calculate() {
   }
   const end=Math.max(30,5*Math.ceil(Math.max(s.first,s.second,s.drink)/5));
   const curves=[simulate(s,s.first),simulate(s,s.second)];
-  model={s,end,curves,paths:curves.map(c=>series(c,end))};
+  model={s,end,curves,christmas,paths:curves.map(c=>series(c,end))};
   time.max=end*60; position=Math.min(position,end);
   controls.hidden=false; dock.setActive(true);
   const diff=curves[0].at(s.drink)-curves[1].at(s.drink);
@@ -69,6 +72,7 @@ function calculate() {
   draw(); exportsPanel?.refresh();
 }
 function loadExperiment(id) {
+  if(!seasonalChoices(christmas).experiments.includes(id)) id='coffee';
   const experiment=experiments[id];
   for(const [key,value] of Object.entries(experiment.settings)) ui(key).value=value;
   ui('experiment').value=id;
@@ -77,6 +81,39 @@ function loadExperiment(id) {
   calculate();
 }
 function reset() { loadExperiment('coffee'); }
+function replaceChoices(id, values, names) {
+  const select=ui(id), selected=select.value;
+  select.replaceChildren(...values.map(value=>new Option(names[value].name,value)));
+  select.value=values.includes(selected)?selected:values[0];
+}
+function refreshSeason() {
+  const next=isChristmasSeason();
+  if(next===christmas || recording) return;
+  const initial=christmas===null;
+  christmas=next;
+  const choices=seasonalChoices(christmas);
+  const unavailable=!choices.base.includes(ui('base').value) || !choices.extra.includes(ui('extra').value);
+  replaceChoices('base',choices.base,liquids);
+  replaceChoices('extra',choices.extra,liquids);
+  replaceChoices('experiment',choices.experiments,experiments);
+  document.body.classList.toggle('is-christmas',christmas);
+  for(const element of document.querySelectorAll('[data-winter]')) element.toggleAttribute('hidden',!christmas);
+  ui('page-title').textContent=christmas?'Kaffee, Kakao & Glühwein':'Kaffee & Milch';
+  ui('page-intro').textContent=christmas
+    ? 'Ein heißes Getränk, ein kühler Schuss. Wann gießt du ein?'
+    : 'Du kannst erst in zehn Minuten trinken. Gießt du die Milch jetzt ein oder erst kurz vor dem ersten Schluck?';
+  document.title=ui('page-title').textContent+' · Werkzeugdeck';
+  if(initial) return;
+  if(unavailable) reset();
+  else calculate();
+}
+function scheduleSeasonCheck() {
+  refreshSeason();
+  setTimeout(scheduleSeasonCheck,60000-Date.now()%60000);
+}
+document.addEventListener('visibilitychange',refreshSeason);
+window.addEventListener('focus',refreshSeason);
+window.addEventListener('pageshow',refreshSeason);
 ui('load-experiment').onclick=()=>loadExperiment(ui('experiment').value);
 form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('input',()=>{
@@ -105,17 +142,27 @@ new ResizeObserver(()=>{if(!recording)draw();}).observe(scene.parentElement);
 function item(id,label,svg,render) {
   return {id,label,enabled:()=>Boolean(model),save:type=>saveSvgView(svg,type,id),
     video:()=>{
-      const wasPlaying=Boolean(playback), saved=position, width=layoutWidth();
+      const wasPlaying=Boolean(playback), saved=position, width=layoutWidth(), savedSeason=christmas;
       recording=true;pause();
       const frame=document.createElementNS('http://www.w3.org/2000/svg','svg');
       return {title:liquids[model.s.base].name+' mit '+liquids[model.s.extra].name+' · '+label,color:'#4b3030',
         frame:fraction=>{position=fraction*model.end;draw();render(frame,model,position,width);return frame;},
         caption:()=>'Simulationszeit '+clock(position)+' min · vereinfachtes Wärmemodell',
-        restore:()=>{recording=false;position=saved;draw();if(wasPlaying) play();}
+        restore:()=>{
+          recording=false;
+          position=saved;
+          draw();
+          queueMicrotask(()=>{
+            refreshSeason();
+            if(wasPlaying && christmas===savedSeason) play();
+          });
+        }
       };
     }};
 }
 exportsPanel=WDExports.mount({anchor:ui('export'),items:[
   item('temperaturverlauf','Temperaturverlauf',plot,drawPlot),item('tassen','Tassenvergleich',scene,drawScene)
 ]});
+refreshSeason();
 reset();
+setTimeout(scheduleSeasonCheck,60000-Date.now()%60000);
