@@ -9,3 +9,166 @@
 .electro-line-options{border:1px solid #c9d5d9;border-radius:10px;padding:.7rem;margin:.75rem 0}.electro-line-options legend{font-weight:650;padding:0 .3rem}.electro-line-options output{display:block;font-size:.9rem}.electro-line-options .view-options{align-items:end}.electro-line-options label:not(.check){flex:1 1 11rem;min-width:0}.electro-line-options input[type="number"]{width:100%;box-sizing:border-box}
 
 #adaptive-settings[hidden],#study-panel[hidden],#study-step-label[hidden],#convection-help[hidden]{display:none!important}#study-panel{border-top:1px solid #d3dddf;margin-top:1rem;padding-top:1rem;min-width:0}#study-table{white-space:nowrap;font-variant-numeric:tabular-nums}#study-table tr.selected{background:#e5eff5}#study-table button{width:auto;min-width:44px}#study-table td:not(:first-child),#study-table th:not(:first-child){text-align:right}#study-panel .table-scroll{max-width:100%;margin-bottom:.8rem}#study-step-label select{width:100%;min-width:0}#adaptive-settings label{min-width:0}#convection-help {min-width:0;max-width:100%}
+
+/* A stable canvas and contextual inspector for the four work stages. */
+body[data-work-stage="geometry"] [data-ui-stage]:not([data-ui-stage~="geometry"]),
+body[data-work-stage="boundary"] [data-ui-stage]:not([data-ui-stage~="boundary"]),
+body[data-work-stage="mesh"] [data-ui-stage]:not([data-ui-stage~="mesh"]),
+body[data-work-stage="results"] [data-ui-stage]:not([data-ui-stage~="results"]){display:none!important}
+header .wrap{padding-top:17px;padding-bottom:17px}
+header h1{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.13;margin:0 0 .45rem}
+header p{font-size:.92rem;margin:0;max-width:900px}
+main.wrap{padding-top:15px}
+.intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:10px 14px;border-radius:6px;margin-bottom:12px;font-size:.86rem}
+.intro p{margin:0;flex:1 1 540px;max-width:1040px}
+.intro a{font-weight:650;white-space:nowrap}
+.projectbar{display:block;padding:12px 14px;margin-bottom:12px}
+.project-fields{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(220px,1.3fr) auto;gap:9px;align-items:end}
+.projectbar label{min-width:0;margin:0}
+.project-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.project-actions button,.project-actions .filebutton{white-space:normal;margin:0}
+.project-actions .filebutton{min-width:132px!important}
+.project-actions .project-units{flex:1 1 160px;margin:0;text-align:right}
+.project-units summary{font-size:.85rem;padding:5px 0;min-height:44px;display:list-item}
+.project-units[open]{flex-basis:100%;text-align:left;border-top:1px solid #d3dddf;padding-top:5px;margin-top:3px}
+.project-units .row label{min-width:125px;flex:1}
+.projectbar #example-context{margin:7px 0 10px;min-height:1.3em}
+#example-context:empty,#stage-context:empty,#draft-status:empty,#selection-summary:empty,#model-issues:empty{display:none}
+.workflow-shell{position:sticky;top:0;z-index:5;padding:10px 12px;margin:0 0 12px;border-top:3px solid var(--topic-sand);box-shadow:0 3px 8px #18364614}
+.workflow-top{display:flex;gap:8px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.modebar{flex:1 1 480px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0;background:#f0f3f4;border-radius:7px}
+.modebar button{font-size:.9rem;font-weight:700;min-height:44px;padding:6px 8px;background:transparent;border-color:transparent;overflow-wrap:anywhere;line-height:1.25}
+.modebar button:hover{background:#e3eaed}
+.modebar button[aria-pressed=true]{background:var(--topic-dark);border-color:var(--topic-dark);color:#fff}
+.workspace-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:stretch}
+.workspace-actions button{font-size:.87rem;min-height:44px;padding:6px 12px}
+#stage-context{margin:7px 0 3px;color:#516674;font-size:.82rem}
+.workflow-feedback{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.workflow-feedback #status{flex:1 1 260px;min-width:0;margin:4px 0 0;padding:7px 10px;line-height:1.4;font-size:.86rem;max-height:6em;overflow:auto;overflow-wrap:anywhere}
+#draft-status{color:#8e5112;font-weight:650;font-size:.84rem;margin:2px 0}
+#draft-discard{font-size:.83rem;margin:0;padding:5px 8px}
+#model-issues{max-height:125px;overflow:auto;font-size:.87rem}
+#model-issues p,#model-issues ul{margin:5px 0 0}
+#model-issues .issue-list li{margin:3px 0}
+#model-issues .issue-list button{font-size:.83rem;padding:5px 8px;min-height:34px}
+.workspace{grid-template-columns:215px minmax(0,1fr) 300px;gap:12px}
+.workspace>.panel{padding:12px}
+.scene-panel{position:sticky;top:175px;min-width:0}
+.scene-panel h2,.properties-panel h2,.model-panel h2,.results-panel h2{margin-bottom:8px;line-height:1.25}
+.scene-panel #selection-hint{margin:7px 0;font-size:.83rem;min-height:1.25em}
+.scene-panel .toolbar{gap:5px;align-items:center}
+.scene-panel .toolbar button{min-height:44px;padding:6px 8px;flex:1 1 auto}
+#scene{border:1px solid #bdcdd3;background:#fcfcfb;min-height:220px;max-height:min(65vh,700px)}
+.scene-options{gap:8px;margin:3px 0 5px}
+.scene-options:empty{display:none}
+.scene-options label{flex:0 1 180px;margin:0;min-width:0}
+.scene-options label input[type=number]{max-width:120px}
+#scene-help{margin:8px 0 0}
+#probe{margin-top:8px}
+.model-panel .region-list{margin-bottom:8px;max-height:45vh;overflow:auto}
+.model-panel .region-list button{width:100%;margin-bottom:0;border-left-width:4px;overflow-wrap:anywhere}
+.model-panel .region-list button.selected{border-left-color:var(--region-color,#999);outline:1px solid #587889}
+.model-panel .row button{font-size:.8rem;margin:0;padding:6px}
+.model-panel details,.properties-panel details{border-top:1px solid #d9e1e4;padding-top:4px;margin-top:10px}
+.model-panel details summary,.properties-panel details summary{font-size:.88rem;min-height:39px;padding:8px 0;overflow-wrap:anywhere}
+.model-panel .roadmap{font-size:.78rem;color:#596e79;margin-bottom:0}
+.properties-panel h3{margin:10px 0 5px;padding-top:4px;border-top:1px solid #e1e8e9;font-size:.96rem}
+.properties-panel input,.properties-panel select,.properties-panel textarea,.properties-panel button,.properties-panel label{min-width:0}
+.properties-panel .row{display:flex;gap:6px;align-items:end}
+.properties-panel .row label{flex:1 1 108px;min-width:0;margin:4px 0}
+.properties-panel .row button{flex:1 1 100%;width:100%}
+.properties-panel #body-editor,.properties-panel #outer-settings{border-top:1px solid #d3dddf;margin-top:10px;padding-top:4px}
+.properties-panel #body-editor h3,.properties-panel #outer-settings h3,.properties-panel #flow-settings h3{border-top:0;margin-top:4px}
+.properties-panel #selection-count{padding:8px;border-radius:5px;background:#edf3f5;margin:6px 0}
+.properties-panel #selection-summary{overflow-wrap:anywhere;margin-top:5px}
+.properties-panel #edge-info{margin:5px 0}
+.properties-panel #adaptive-settings label{flex-basis:110px}
+.properties-panel .mesh-settings,.properties-panel .local-refinement{margin:10px 0}
+.properties-panel .mesh-settings .row label,.properties-panel #flow-settings .row label{flex-basis:100%}
+.properties-panel .mesh-settings #adaptive-settings label{flex:1 1 110px}
+.properties-panel .electro-line-options{padding:.45rem;margin:8px 0;min-width:0;max-width:100%}
+.properties-panel .electro-line-options .view-options{display:block}
+.properties-panel .electro-line-options label{min-width:0}
+.properties-panel .electro-line-options .check{min-height:36px}
+.properties-panel .electro-line-options p{font-size:.8rem;margin-bottom:3px}
+.properties-panel .wd-export-menu{padding:8px;margin:6px 0;min-width:0}
+.properties-panel .wd-export-fields{display:flex;flex-wrap:wrap;gap:5px}
+.properties-panel .wd-export-fields label{min-width:0;flex:1 1 100%}
+.properties-panel .wd-export-fields select{width:100%;max-width:100%}
+.properties-panel #delete-region{border-color:#b87565;color:#923c2b}
+.properties-panel #delete-region:hover:not(:disabled){background:#fff0eb}
+.properties-panel #refine-region{margin-bottom:0}
+.results-panel{margin-top:12px;padding:15px;min-width:0}
+.results-panel #comparison:empty,.results-panel #results:empty{display:none}
+.results-panel #study-panel button{width:auto}
+@media (min-width:1500px){.workspace{grid-template-columns:235px minmax(0,1fr) 315px}}
+@media (min-width:1151px) and (max-height:790px){.scene-panel{position:static}#scene{max-height:62vh}}
+@media (max-width:1150px){
+ .workspace{grid-template-columns:210px minmax(0,1fr);align-items:start}
+ .scene-panel{position:static}
+ .properties-panel{grid-column:1/-1;display:block}
+ .properties-panel .row label{flex:1 1 155px}
+ .properties-panel .row button{width:auto;flex:0 1 auto}
+ .properties-panel #geometry-properties,.properties-panel #boundary-controls,.properties-panel #mesh-controls,.properties-panel .result-controls{max-width:760px}
+ .properties-panel #mesh-controls .mesh-settings .row label,.properties-panel #flow-settings .row label{flex:1 1 150px}
+ .properties-panel .inspector-fields{display:flex;flex-wrap:wrap;gap:8px}
+ .properties-panel .inspector-fields label{flex:1 1 145px}
+ .properties-panel .pair{display:flex;flex-wrap:wrap}
+ .properties-panel .pair label{flex:1 1 140px}
+ .properties-panel .electro-line-options .view-options{display:flex}
+ .properties-panel .electro-line-options label:not(.check){flex:1 1 160px}
+ .project-fields{grid-template-columns:minmax(160px,1fr) minmax(160px,1fr) minmax(165px,1fr) auto}
+ .workspace-actions{flex:1 1 100%}
+ .workspace-actions button{flex:1 1 100px}
+ .modebar{flex-basis:100%}
+}
+@media (max-width:720px){
+ .wrap{padding:10px}
+ header .wrap{padding:14px 12px}
+ .intro{padding:8px 10px;font-size:.83rem}
+ .projectbar{padding:10px}
+ .project-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .project-fields>label:first-child{grid-column:1/-1}
+ .project-fields #load-example{grid-column:1/-1}
+ .project-actions button,.project-actions .filebutton{flex:1 1 130px!important}
+ .project-actions .project-units{flex-basis:100%;text-align:left}
+ .projectbar #example-context{font-size:.82rem}
+ .modebar{grid-template-columns:repeat(4,minmax(0,1fr));padding:2px;gap:1px}
+ .modebar button{min-height:44px;font-size:.75rem;padding:5px 2px}
+ .workflow-shell{padding:6px 7px;border-radius:5px;top:env(safe-area-inset-top,0px)}
+ .workflow-top{gap:5px}
+ .workspace-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;width:100%}
+ .workspace-actions button{font-size:.75rem;line-height:1.2;padding:4px 2px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .workflow-feedback #status{max-height:4.2em;margin:3px 0 0;padding:5px 6px;font-size:.78rem;line-height:1.28}
+ #stage-context{font-size:.75rem;margin:5px 0 2px;max-height:2.6em;overflow:auto}
+ #draft-status{font-size:.77rem}
+ #draft-discard{min-height:36px}
+ #model-issues{max-height:75px}
+ #model-issues .issue-list button{min-height:40px}
+ .workspace{display:flex;flex-direction:column;gap:9px}
+ .workspace>.panel{width:100%;padding:10px}
+ .scene-panel{order:0}
+ .model-panel{order:1}
+ .properties-panel{order:2}
+ body[data-work-stage="boundary"] .model-panel,body[data-work-stage="mesh"] .model-panel,body[data-work-stage="results"] .model-panel{order:2}
+ body[data-work-stage="boundary"] .properties-panel,body[data-work-stage="mesh"] .properties-panel,body[data-work-stage="results"] .properties-panel{order:1}
+ .scene-panel #selection-hint{font-size:.8rem}
+ .scene-panel .toolbar button{font-size:.78rem;padding:6px;flex:1 1 28%}
+ #scene{max-height:none;min-height:210px}
+ .model-panel .region-list{max-height:220px}
+ .results-panel{padding:10px}
+ .properties-panel #mesh-controls .mesh-settings .row label{flex-basis:100%}
+ .properties-panel #mesh-controls #adaptive-settings label{flex-basis:115px}
+}
+@media (max-width:365px){
+ .modebar button{font-size:.705rem;letter-spacing:-.02em}
+ .workspace-actions button{font-size:.72rem}
+ .workflow-shell{margin-left:-3px;margin-right:-3px}
+ .project-fields{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Keep the canvas and keyboard focus below the variable-height action bar. */
+html{scroll-padding-top:var(--workflow-height,180px)}
+.stage-short{display:none}
+@media (min-width:1151px) and (min-height:791px){.scene-panel{top:var(--workflow-height,180px)}}
+@media (max-width:720px){.stage-short{display:inline}.stage-long{display:none}}

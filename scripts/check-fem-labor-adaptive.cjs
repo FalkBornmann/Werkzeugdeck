@@ -15,8 +15,9 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/tools/feldlabor/`);
     assert.match(await page.locator('h1').innerText(),/FEM-Labor 2D/);
-    const load=async id=>{await page.locator('#example').selectOption(id);await page.locator('#load-example').click();};
-    const solve=async()=>{await page.locator('#run').click();await page.waitForFunction(()=>!document.querySelector('#run').disabled,null,{timeout:180000});};
+    const stage=async id=>{await page.locator(`[data-stage="${id}"]`).click();assert.equal(await page.locator(`[data-stage="${id}"]`).getAttribute('aria-pressed'),'true');};
+    const load=async id=>{await page.locator('#example').selectOption(id);await page.locator('#load-example').click();assert.equal(await page.locator('[data-stage="geometry"]').getAttribute('aria-pressed'),'true');};
+    const solve=async()=>{await stage('mesh');await page.locator('#run').click();await page.waitForFunction(()=>!document.querySelector('#run').disabled,null,{timeout:180000});assert.equal(await page.locator('[data-stage="results"]').getAttribute('aria-pressed'),'true');};
     const download=async(selector,name)=>{const wait=page.waitForEvent('download');await page.locator(selector).click();const d=await wait;await d.saveAs(path.join(out,name));return fs.readFile(path.join(out,name));};
     await load('rounded-electrodes');await solve();
     assert.equal(await page.locator('#study-panel').isVisible(),true);assert.ok(await page.locator('#study-step option').count()>=2);
@@ -28,10 +29,10 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
     const csv=String(await download('#export-study','adaptive.csv'));assert.ok(csv.split(/\r?\n/).length>=4);assert.doesNotMatch(csv,/NaN|Infinity/);
     await page.locator('#study-step').selectOption(before);
     for(const width of [1440,390]){await page.setViewportSize({width,height:844});await page.locator('#scene').scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);await page.screenshot({path:path.join(out,'adaptive-'+width+'.png')});}
-    await page.setViewportSize({width:1440,height:1000});await load('convection');await page.locator('[data-stage="boundary"]').click();await page.locator('#edge').selectOption('1');await page.locator('#bc-type').selectOption('convection');
+    await page.setViewportSize({width:1440,height:1000});await load('convection');await stage('boundary');await page.locator('#edge').selectOption('1');await page.locator('#bc-type').selectOption('convection');
     await page.locator('#convection-estimator > summary').click();await page.locator('#convection-height').fill('0.5');await page.locator('#convection-surface').fill('60');await page.locator('#convection-ambient').fill('20');await page.locator('#convection-confirm').check();await page.locator('#convection-calculate').click();assert.match(await page.locator('#convection-h').innerText(),/4,99/);
     await page.locator('#convection-apply').click();const h=Number(await page.locator('#bc-value').inputValue());assert.ok(Math.abs(h-4.995)<.01);assert.equal(await page.locator('#bc-ambient').inputValue(),'20');await page.locator('#apply-bc').click();await solve();assert.match(await page.locator('#status').innerText(),/Berechnung abgeschlossen/);assert.ok((await page.locator('#results').innerText()).length>40);
-    for(const width of [1440,390]){await page.setViewportSize({width,height:844});await page.locator('[data-stage="boundary"]').click();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);await page.screenshot({path:path.join(out,'heat-'+width+'.png')});}
+    for(const width of [1440,390]){await page.setViewportSize({width,height:844});await stage('boundary');assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);await page.screenshot({path:path.join(out,'heat-'+width+'.png')});}
     assert.deepEqual(errors,[]);console.log('PASS: rounded electrode preset, adaptive history, indicator, PNG/SVG/CSV, convection helper, solver transfer, and desktop/mobile overflow.');
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

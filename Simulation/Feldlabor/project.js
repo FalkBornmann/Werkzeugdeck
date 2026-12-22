@@ -32,6 +32,39 @@ export function roundedRectangle(x,y,w,h,r){
   if(Math.hypot(out[0][0]-out.at(-1)[0],out[0][1]-out.at(-1)[1])<=tol)out.pop();return out;
 }
 export function example(kind='plate') {
+  if(kind==='heat-plate'){
+    const p=example('plate');p.mode='heat';p.title='Wärmeleitung durch eine Wand - 100 / 20 °C';p.regions[0].name='Wand';p.regions[0].k=2;p.refinement=2;return p;
+  }
+  if(kind==='parallel-plates'){
+    // Two rounded, finite plates in a rectangular air cross-section. The 8 mm
+    // clear gap defines a useful near-uniform field check in the gap centre.
+    // The insulated outer boundary and finite plate length are not an open,
+    // infinitely wide parallel-plate capacitor model.
+    const p=example('plate'),outer=p.regions[0];
+    p.title='Plattenkondensator – 100 V, Spalt 8 mm';
+    p.refinement=2;p.meshing.strategy='adaptive';
+    outer.name='Luftgebiet';outer.points=[[0,0],[.1,0],[.1,.08],[0,.08]];
+    outer.boundaries.electrostatic=outer.points.map(()=>insulated());
+    for(const [id,x,V] of [['electrode',.043,100],['ground',.054,0]]){
+      const r=region(id,id==='ground'?'Geerdete Platte':'Platte 100 V','void',roundedRectangle(x,.025,.003,.03,.001));
+      r.conductor={kind:id==='ground'?'ground':'voltage',potential:V,charge:0};
+      r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:V}));p.regions.push(r);
+    }
+    return p;
+  }
+  if(kind==='tension-hole'){
+    // Finite plate clamped at the left edge, uniform traction at the right,
+    // all remaining edges (including the bore) traction-free. This illustrates
+    // stress concentration, not an exact infinite-plate Kirsch benchmark.
+    const p=example('tension'),outer=p.regions[0];
+    p.title='Zugplatte mit Bohrung – 1 MPa Flächenlast';
+    p.refinement=3;p.meshing.strategy='geometry';outer.name='Aluminiumplatte';
+    outer.boundaries.mechanics=outer.points.map(()=>defaultBoundary('mechanics'));
+    outer.boundaries.mechanics[3]={type:'fixed',x:0,y:0,value:0};
+    outer.boundaries.mechanics[1]={type:'traction',x:1e6,y:0,value:0};
+    const bore=Array.from({length:32},(_,i)=>[.05+.005*Math.cos(i*Math.PI/16),.03+.005*Math.sin(i*Math.PI/16)]);
+    p.regions.push(region('bore','Bohrung Ø 10 mm','void',bore));return p;
+  }
   if(kind==='rounded-electrodes'){
     const p=example('electrodes');p.title='Plattenkondensator mit Eckenradius 2 mm';
     for(let i=1;i<p.regions.length;i++){const old=p.regions[i],r=region(old.id,old.name,old.role,roundedRectangle(old.points[0][0],old.points[0][1],.01,.02,.002));r.conductor={...old.conductor};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:r.conductor.potential}));p.regions[i]=r;}return p;
