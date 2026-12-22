@@ -527,9 +527,9 @@
     },
     {
       "id": "feldlabor",
-      "title": "2D-Feldlabor",
+      "title": "FEM-Labor 2D",
       "status": "available",
-      "description": "Eigene 2D-Konturen zeichnen oder aus SVG/DXF übernehmen: Elektrostatik, Wärmeleitung, mechanische Spannungen und stationäre laminare Luftströmung unabhängig berechnen.",
+      "description": "Eigene 2D-Konturen zeichnen oder aus SVG/DXF übernehmen. Elektrostatik mit adaptiver FEM-Vernetzung, Wärmeleitung mit Wärmeübergangshilfe, Mechanik und stationäre oder zeitabhängige Luftströmung unabhängig berechnen.",
       "domains": [
         "feldsimulation",
         "waermeuebertragung",
@@ -585,7 +585,10 @@
         "timeline-dock.css",
         "input-units.js",
         "free-mesh.js",
-        "electro-lines.js"
+        "electro-lines.js",
+        "adaptive-study.js",
+        "convection.js",
+        "convection-ui.js"
       ],
       "aliases": []
     },

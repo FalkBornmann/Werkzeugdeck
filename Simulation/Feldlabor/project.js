@@ -2,17 +2,44 @@ import {defaultUnits,checkUnits} from './units.js';
 export const FORMAT = 'werkzeugdeck-feldlabor';
 export const clone = value => structuredClone(value);
 export const defaultVisualization=()=>({contours:true,contourSpacing:0,contourOffset:0,lines:true,lineSpacing:0});
+export const defaultAdaptiveSettings=()=>({minSize:.00025,tolerance:.12,maxPasses:5,maxElements:16000});
+// Persist only settings, never the temporary size field or computed meshes.
+export function meshingStrategy(meshing={},mode='electrostatic'){
+  const strategy=meshing.strategy??'legacy',defaults=defaultAdaptiveSettings(),a=meshing.adaptive??{};
+  const adaptive={minSize:a.minSize??defaults.minSize,tolerance:a.tolerance??defaults.tolerance,maxPasses:a.maxPasses??defaults.maxPasses,maxElements:a.maxElements??defaults.maxElements};
+  if(!['legacy','geometry','adaptive'].includes(strategy))throw new Error('Unbekannte automatische Netzstrategie.');
+  if(meshing.mode==='uniform'&&strategy!=='legacy')throw new Error('Gleichmäßige Viererteilung nur mit bisheriger Netzstrategie verwenden.');
+  if(strategy==='adaptive'&&mode!=='electrostatic')throw new Error('Fehleradaptive Netzverfeinerung ist nur für Elektrostatik verfügbar.');
+  if(!Number.isFinite(adaptive.minSize)||adaptive.minSize<=0||adaptive.minSize>1e4||!Number.isFinite(adaptive.tolerance)||adaptive.tolerance<=0||adaptive.tolerance>1||!Number.isInteger(adaptive.maxPasses)||adaptive.maxPasses<1||adaptive.maxPasses>8||!Number.isInteger(adaptive.maxElements)||adaptive.maxElements<100||adaptive.maxElements>28000)throw new Error('Adaptive Netzparameter prüfen: positive Zielgröße, Fehlerrichtwert >0 bis 100 %, 1–8 Schritte und 100–28.000 Dreiecke.');
+  return {strategy,adaptive};
+}
 export const modes = {heat:{title:'Wärmeleitung',unit:'°C',gradientUnit:'W/m²',coefficient:'Wärmeleitfähigkeit k (W/(m K))',scalarLabel:'T (°C)',gradientLabel:'|j| (W/m²)'},electrostatic:{title:'Elektrostatik',unit:'V',gradientUnit:'V/m',coefficient:'Relative Permittivität εr',scalarLabel:'φ (V)',gradientLabel:'|E| (V/m)'},mechanics:{title:'Mechanische Spannungen',unit:'mm',gradientUnit:'MPa',coefficient:'Elastizitätsmodul E (GPa)',scalarLabel:'|u| (mm)',gradientLabel:'σᵥ (MPa)'},flow:{title:'Luftströmung (CFD)',unit:'Pa',gradientUnit:'m/s',coefficient:'Dynamische Viskosität μ (Pa s)',scalarLabel:'p (Pa)',gradientLabel:'|v| (m/s)'}};
 export const insulated = () => ({type:'insulated',value:0,ambient:20});
 export const defaultBoundary=mode=>mode==='mechanics'?{type:'free',value:0,x:0,y:0}:mode==='flow'?{type:'wall',value:0,x:0,y:0,profile:'constant'}:insulated();
 export function region(id, name, role, points) {
   return {id,name,role,points,k:1,epsilonR:1,young:70e9,poisson:.3,bodyX:0,bodyY:0,source:{heat:0,electrostatic:0},boundaries:Object.fromEntries(Object.keys(modes).map(m=>[m,points.map(()=>defaultBoundary(m))]))};
 }
+// Polygonal fillets with six segments per quarter circle. Preserve true
+// dimensions and handle a radius equal to half the short side without duplicate points.
+export function roundedRectangle(x,y,w,h,r){
+  if(![x,y,w,h,r].every(Number.isFinite)||w<=0||h<=0||r<0||r>Math.min(w,h)/2)throw new Error('Eckenradius: 0 bis zur halben kleineren Rechteckseite eingeben.');
+  if(r===0)return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const out=[],tol=Math.max(w,h)*1e-12;
+  for(const [cx,cy,a] of [[x+w-r,y+r,-Math.PI/2],[x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2],[x+r,y+r,Math.PI]])for(let i=0;i<=6;i++){
+    const theta=a+i*Math.PI/12,pt=[cx+r*Math.cos(theta),cy+r*Math.sin(theta)];
+    if(!out.length||Math.hypot(pt[0]-out.at(-1)[0],pt[1]-out.at(-1)[1])>tol)out.push(pt);
+  }
+  if(Math.hypot(out[0][0]-out.at(-1)[0],out[0][1]-out.at(-1)[1])<=tol)out.pop();return out;
+}
 export function example(kind='plate') {
+  if(kind==='rounded-electrodes'){
+    const p=example('electrodes');p.title='Plattenkondensator mit Eckenradius 2 mm';
+    for(let i=1;i<p.regions.length;i++){const old=p.regions[i],r=region(old.id,old.name,old.role,roundedRectangle(old.points[0][0],old.points[0][1],.01,.02,.002));r.conductor={...old.conductor};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:r.conductor.potential}));p.regions[i]=r;}return p;
+  }
   const outer=region('domain','Rechengebiet','domain',[[0,0],[.1,0],[.1,.06],[0,.06]]);
   outer.boundaries.heat[1]={type:'value',value:20};outer.boundaries.heat[3]={type:'value',value:100};
   outer.boundaries.electrostatic[1]={type:'value',value:0};outer.boundaries.electrostatic[3]={type:'value',value:100};
-  const p={format:FORMAT,version:4,units:{...defaultUnits},electrostatic:{outer:'insulated'},title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[]},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes',analysis:'stationary',referenceKind:'auto',referenceLength:.01,referenceSpeed:'mean',duration:1,timeStep:.01,adaptive:true,ramp:0,initial:'rest'},regions:[outer]};
+  const p={format:FORMAT,version:4,units:{...defaultUnits},electrostatic:{outer:'insulated'},title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[],strategy:'legacy',adaptive:defaultAdaptiveSettings()},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes',analysis:'stationary',referenceKind:'auto',referenceLength:.01,referenceSpeed:'mean',duration:1,timeStep:.01,adaptive:true,ramp:0,initial:'rest'},regions:[outer]};
   if(kind==='inclusion') {
     p.title='Dielektrischer Innenbereich';
     const r=region('insert','Innenmaterial','material',[[.035,.015],[.065,.015],[.065,.045],[.035,.045]]);r.epsilonR=4;r.k=10;p.regions.push(r);
@@ -62,8 +89,8 @@ export function readProject(text) {
   })};
   clean.version=4;clean.units={...defaultUnits,...p.units};checkUnits(clean.units);clean.electrostatic={outer:p.electrostatic?.outer??'insulated',farLength:p.electrostatic?.farLength??0,ambient:p.electrostatic?.ambient??0};Object.assign(clean.flow,{analysis:p.flow?.analysis??'stationary',referenceKind:p.flow?.referenceKind??'auto',referenceBody:String(p.flow?.referenceBody??''),referenceLength:p.flow?.referenceLength??.01,referenceSpeed:p.flow?.referenceSpeed??'mean',duration:p.flow?.duration??1,timeStep:p.flow?.timeStep??.01,adaptive:p.flow?.adaptive!==false,ramp:p.flow?.ramp??0,initial:p.flow?.initial??'rest'});clean.mechanics.order=p.version<3?1:(p.mechanics?.order??2);
   const refs=list=>{if(!Array.isArray(list)||list.length>800)throw new Error('Ungültige Kantenliste.');return list.map(e=>{if(typeof e.region!=='string'||!Number.isInteger(e.edge)||e.edge<0||e.edge>=400)throw new Error('Ungültige Kantenreferenz.');const ref={region:e.region,edge:e.edge};if(e.from||e.to){for(const key of ['from','to']){if(!Array.isArray(e[key])||e[key].length!==2||e[key].some(v=>!Number.isFinite(v)))throw new Error('Ungültige Gruppenkontur.');ref[key]=e[key].slice();}}return ref;});};
-  if(p.version<3){clean.meshing={mode:'uniform',size:0,minAngle:20,local:[]};clean.edgeGroups=[];}
-  else {const m=p.meshing??{};clean.meshing={mode:m.mode??'quality',size:m.size??0,minAngle:m.minAngle??20,local:[]};
+  if(p.version<3){clean.meshing={mode:'uniform',size:0,minAngle:20,local:[],strategy:'legacy',adaptive:defaultAdaptiveSettings()};clean.edgeGroups=[];}
+  else {const m=p.meshing??{};clean.meshing={mode:m.mode??'quality',size:m.size??0,minAngle:m.minAngle??20,local:[],...meshingStrategy(m,p.mode)};
     if(!Array.isArray(m.local??[])||(m.local??[]).length>40)throw new Error('Höchstens 40 lokale Netzregeln.');
     clean.meshing.local=(m.local??[]).map(r=>({id:String(r.id??'').slice(0,80),size:r.size,distance:r.distance,...(r.region?{region:String(r.region)}:{edges:refs(r.edges)})}));
     if(!Array.isArray(p.edgeGroups??[])||(p.edgeGroups??[]).length>40)throw new Error('Höchstens 40 Kantengruppen.');

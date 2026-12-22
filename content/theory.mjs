@@ -256,7 +256,9 @@ export const theory = {
 };
 theory.feldsimulation=fieldTheory;
 theory.waermeuebertragung.sources.push(fieldTheory.sources.find(source=>source.id==='femm-fields'));
+theory.waermeuebertragung.sources.push(...fieldTheory.sources.filter(source=>['churchill-chu','mit-heat-transfer','sutherland-air'].includes(source.id)));
 theory.waermeuebertragung.chapters.push(fieldHeatChapter);
+theory.waermeuebertragung.updated='22. Dezember 2026';
 theory.werkstofftechnik.sources.push(fieldTheory.sources.find(source=>source.id==='freefem-elasticity'));
 theory.werkstofftechnik.chapters.push(mechanicsChapter);
 

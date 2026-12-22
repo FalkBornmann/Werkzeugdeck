@@ -1,5 +1,6 @@
 import {physicalProject} from './bodies.js';
 import {checkUnits} from './units.js';
+import {meshingStrategy} from './project.js';
 import {meshProject} from './geometry.js';
 import {solveMechanics,mechanicsFieldAt} from './mechanics.js';
 import {solveFlow,quadraticBasis} from './flow.js';
@@ -8,6 +9,7 @@ export const EPS0=8.8541878128e-12;
 function finite(v,label){if(!Number.isFinite(v))throw new Error(`${label}: endlicher Zahlenwert erforderlich.`);}
 export function validatePhysics(p) {
   checkUnits(p.units);
+  if(p.meshing)meshingStrategy(p.meshing,p.mode);
   if(p.flow.analysis&&!['stationary','transient'].includes(p.flow.analysis))throw new Error('Unbekannte Strömungsanalyse.');
   if(p.flow.referenceKind&&!['auto','obstacle','channel','custom'].includes(p.flow.referenceKind))throw new Error('Unbekannte Reynolds-Bezugslänge.');
   if(p.flow.referenceKind==='custom'&&(!(p.flow.referenceLength>0)||p.flow.referenceLength>10000))throw new Error('Reynolds-Bezugslänge muss positiv sein.');

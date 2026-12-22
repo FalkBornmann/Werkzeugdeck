@@ -1,5 +1,5 @@
 import {unitName,unitFactor,unitOptions,defaultUnits} from './units.js';
-const lengths=new Set(['depth','shape-x','shape-y','shape-width','shape-height','snap','mesh-size','local-size','local-distance','reference-length','far-length']);
+const lengths=new Set(['depth','shape-x','shape-y','shape-width','shape-height','shape-radius','snap','mesh-size','adaptive-min-size','local-size','local-distance','reference-length','far-length']);
 export function descriptor(p,id,type=document.getElementById('bc-type')?.value){
   if(lengths.has(id))return {kind:'length',legacy:.001};
   if(['flow-duration','time-step','flow-ramp'].includes(id))return {kind:'time',legacy:1};

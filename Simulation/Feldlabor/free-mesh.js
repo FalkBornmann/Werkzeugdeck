@@ -15,7 +15,7 @@ class Heap {
   push(item){let i=this.data.length;this.data.push(item);while(i){const j=(i-1)>>1;if(this.data[j].score>=item.score)break;this.data[i]=this.data[j];i=j;}this.data[i]=item;}
   pop(){const top=this.data[0],last=this.data.pop();if(this.data.length){let i=0;while(i*2+1<this.data.length){let j=i*2+1;if(j+1<this.data.length&&this.data[j+1].score>this.data[j].score)j++;if(this.data[j].score<=last.score)break;this.data[i]=this.data[j];i=j;}this.data[i]=last;}return top;}
 }
-export function freeRefine(points,triangles,boundaries,scale,add,sizing,minTarget=20){
+export function freeRefine(points,triangles,boundaries,scale,add,sizing,minTarget=20,maxTriangles=32000,variableSize=false){
   const cells=new Map(),edges=new Map(),constraints=new Map(),heap=new Heap();let serial=0,inserted=0,flips=0;
   for(const b of boundaries){const k=key(...b.nodes);if(!constraints.has(k))constraints.set(k,[]);constraints.get(k).push(b);}
   const oriented=ns=>cross(...ns.map(n=>points[n]))>0?ns:[ns[0],ns[2],ns[1]];
@@ -36,10 +36,14 @@ export function freeRefine(points,triangles,boundaries,scale,add,sizing,minTarge
   const pending=[...constraints.keys()];while(pending.length){const k=pending.pop();if(!constraints.has(k))continue;const [a,b]=k.split(':').map(Number),mid=[0,1].map(d=>(points[a][d]+points[b][d])/2);
     if(length(points[a],points[b])>1.0*Math.min(sizing(points[a]),sizing(points[b]),sizing(mid))){budget();const m=split(k);pending.push(key(a,m),key(m,b));}}
   legalize([...edges.keys()]);
-  function budget(){if(cells.size>=31990||points.length>=18000)throw Error('Freie Vernetzung überschreitet das Netzbudget. Größere Elementgröße oder kleinere lokale Verfeinerung wählen.');}
+  function budget(){if(cells.size>=Math.min(31990,maxTriangles-2)||points.length>=(variableSize||maxTriangles!==32000?14990:18000))throw Error('Freie Vernetzung überschreitet das Netzbudget. Größere Elementgröße oder kleinere lokale Verfeinerung wählen.');}
   function locate(p,start,region){let t=start;const seen=new Set();for(let i=0;t&&i<cells.size;i++){if(seen.has(t.id))return null;seen.add(t.id);let exit=null;for(const [a,b] of edgePairs(t))if(cross(points[a],points[b],p)<-scale*scale*1e-14){exit=key(a,b);break;}if(!exit)return t;if(constraints.has(exit))return null;t=[...(edges.get(exit)||[])].map(id=>cells.get(id)).find(u=>u.id!==t.id&&u.region===region);}return null;}
   function candidate(t){const ns=t.nodes,vs=ns.map(n=>points[n]),lens=vs.map((a,i)=>length(a,vs[(i+1)%3])),i=lens.indexOf(Math.min(...lens)),a=vs[i],b=vs[(i+1)%3],c=vs[(i+2)%3],dx=b[0]-a[0],dy=b[1]-a[1],ux=c[0]-a[0],uy=c[1]-a[1],det=2*(dx*uy-dy*ux),aa=dx*dx+dy*dy,bb=ux*ux+uy*uy,cc=[a[0]+(uy*aa-dy*bb)/det,a[1]+(dx*bb-ux*aa)/det],mid=[(a[0]+b[0])/2,(a[1]+b[1])/2],normal=[-dy/lens[i],dx/lens[i]],distance=(cc[0]-mid[0])*normal[0]+(cc[1]-mid[1])*normal[1],height=Math.sqrt(3)/2*lens[i];
-    return distance>height?[mid[0]+height*normal[0],mid[1]+height*normal[1]]:cc;}
+    // The old fixed equilateral off-center propagates small boundary edges
+    // much farther into coarse zones than requested by the size field. For
+    // variable sizing, use the circumcenter instead; boundary encroachment
+    // checks and constrained Delaunay insertion below remain unchanged.
+    return variableSize?cc:distance>height?[mid[0]+height*normal[0],mid[1]+height*normal[1]]:cc;}
   while(heap.data.length){const entry=heap.pop(),t=cells.get(entry.id);if(!t||entry.score<=1+1e-8)continue;budget();let p=candidate(t),encroached=null,encroach=0;
     for(const [k,refs] of constraints){const [a,b]=refs[0].nodes.map(n=>points[n]),dot=(p[0]-a[0])*(p[0]-b[0])+(p[1]-a[1])*(p[1]-b[1]);if(dot<-scale*scale*1e-16&&-dot>encroach){encroached=k;encroach=-dot;}}
     if(encroached){split(encroached);continue;}
@@ -60,5 +64,6 @@ export function freeRefine(points,triangles,boundaries,scale,add,sizing,minTarge
   }
   legalize([...edges.keys()]);const out=[...cells.values()].map(({nodes,region})=>({nodes,region})),achieved=Math.min(...out.map(t=>minAngle(t.nodes,points)));
   if(achieved<8-1e-6)throw Error(`Netzqualität nicht ausreichend: ${achieved.toFixed(2)}° statt mindestens 8°. Konturwinkel, enge Spalte oder Netzbudget prüfen.`);
+  if(out.length>maxTriangles)throw Error('Freie Vernetzung überschreitet das Netzbudget.');
   return {triangles:out,boundaries:[...constraints.values()].flat(),qualityInserted:inserted,qualityPasses:1,smoothedNodes:moved,achievedAngle:achieved,delaunayFlips:flips,meshMethod:'Freie konturtreue Delaunay-Vernetzung'};
 }
