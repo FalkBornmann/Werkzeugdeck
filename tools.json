@@ -588,7 +588,15 @@
         "electro-lines.js",
         "adaptive-study.js",
         "convection.js",
-        "convection-ui.js"
+        "convection-ui.js",
+        "mesh-analysis.js",
+        "convergence-study.js",
+        "analysis-ui.js",
+        "measurement-records.js",
+        "measurements.js",
+        "measurement-ui.js",
+        "model-tree.js",
+        "project-recovery.js"
       ],
       "aliases": []
     },

@@ -2,8 +2,10 @@ import {solve} from './solver.js';
 import {meshProject} from './geometry.js';
 import {meshingStrategy} from './project.js';
 import {runStudy,singleMeshStudy} from './adaptive-study.js';
+import {runConvergenceStudy} from './convergence-study.js';
 
-export function runFieldJob({action,project},progress=()=>{}){
+export function runFieldJob({action,project,settings},progress=()=>{}){
+  if(action==='convergence')return {convergence:runConvergenceStudy(project,settings,progress)};
   const {strategy,adaptive}=meshingStrategy(project.meshing,project.mode);
   if(action==='mesh')return {result:meshProject(project)};
   if(project.mode==='electrostatic'&&project.meshing?.mode==='quality'&&strategy!=='legacy'){

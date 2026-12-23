@@ -1,4 +1,5 @@
 import {defaultUnits,checkUnits} from './units.js';
+import {validateMeasurements} from './measurement-records.js';
 export const FORMAT = 'werkzeugdeck-feldlabor';
 export const clone = value => structuredClone(value);
 export const defaultVisualization=()=>({contours:true,contourSpacing:0,contourOffset:0,lines:true,lineSpacing:0});
@@ -115,7 +116,7 @@ export function example(kind='plate') {
   if(kind==='electrodes'){p.title='Elektrode und Erdung – 1 kV';p.regions[0].points=[[0,0],[.12,0],[.12,.08],[0,.08]];outer.boundaries.electrostatic=outer.points.map(()=>insulated());for(const [id,x,V] of [['electrode',.03,1000],['ground',.08,0]]){const r=region(id,id==='ground'?'Erdung':'Elektrode','void',[[x,.03],[x+.01,.03],[x+.01,.05],[x,.05]]);r.conductor={kind:id==='ground'?'ground':'voltage',potential:V,charge:0};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:V}));p.regions.push(r);}}
   if(kind==='cavity'){p.units.length='m';p.units.viscosity='mPa·s';p.mode='flow';p.title='Deckelgetriebene Kavität – Re 1000';p.refinement=2;outer.points=[[0,0],[1,0],[1,1],[0,1]];outer.boundaries.flow=outer.points.map(()=>defaultBoundary('flow'));outer.boundaries.flow[2]={type:'inlet',x:1,y:0,value:0,profile:'constant'};p.flow={...p.flow,density:1,viscosity:.001,referenceKind:'custom',referenceLength:1};}
   if(kind==='vortex'){const base=example('obstacle');base.title='Zeitabhängige Hindernisumströmung – Re 100';base.regions[0].boundaries.flow[3].x=.375;base.regions[1].points=base.regions[1].points.map(([x,y])=>[x,y-.0003]);base.flow={...base.flow,analysis:'transient',duration:.3,timeStep:.002,ramp:.03};return base;}
-  p.visualization=defaultVisualization();return p;
+  p.visualization=defaultVisualization();p.measurements=[];return p;
 }
 export function readProject(text) {
   if(text.length>2000000)throw new Error('Projektdatei ist größer als 2 MB.');
@@ -148,5 +149,6 @@ export function readProject(text) {
   }
   const v=p.visualization??defaultVisualization();clean.visualization={contours:v.contours!==false,contourSpacing:v.contourSpacing??0,contourOffset:v.contourOffset??0,lines:v.lines!==false,lineSpacing:v.lineSpacing??0};
   for(const name of ['contourSpacing','lineSpacing'])if(!Number.isFinite(clean.visualization[name])||clean.visualization[name]<0)throw new Error('Ungültiger Linienabstand.');if(!Number.isFinite(clean.visualization.contourOffset))throw new Error('Ungültiger Potentialversatz.');
+  clean.measurements=validateMeasurements(p.measurements??[]);
   return clean;
 }

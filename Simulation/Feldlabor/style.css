@@ -172,3 +172,24 @@ html{scroll-padding-top:var(--workflow-height,180px)}
 .stage-short{display:none}
 @media (min-width:1151px) and (min-height:791px){.scene-panel{top:var(--workflow-height,180px)}}
 @media (max-width:720px){.stage-short{display:inline}.stage-long{display:none}}
+
+/* Model navigation, local recovery and quantitative diagnostics. */
+.recovery-panel{padding:9px 14px;margin:0 0 12px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;border-left:3px solid var(--topic-sand)}
+.recovery-panel .recovery-status{margin:0;flex:1 1 270px;line-height:1.35;overflow-wrap:anywhere;font-size:.82rem}
+.recovery-panel .recovery-actions{margin:0;gap:6px;flex:0 1 auto}.recovery-panel button{font-size:.82rem;min-height:44px}
+.model-tree-title{font-size:.78rem;color:#526a78;font-weight:650;margin-bottom:4px}
+#model-tree{min-width:0;overflow-wrap:anywhere}.model-panel .model-tree-section{margin:0 0 6px;padding:0;border-bottom:1px solid #dfe5e7;border-top:0}
+.model-panel .model-tree-section summary{min-height:36px;padding:7px 2px;cursor:pointer;font-size:.85rem;font-weight:650}
+.model-tree-list{display:grid;gap:3px;margin:0 0 5px;padding-left:4px;min-width:0}.model-tree-subtitle{font-size:.78rem;color:#526a78;font-weight:600;margin:6px 0 2px}
+.model-panel button.model-tree-item{text-align:left;white-space:normal;overflow-wrap:anywhere;line-height:1.2;padding:7px 8px;min-height:44px;margin:0 0 4px;font-size:.82rem}
+.model-tree-label,.model-tree-meta{display:block}.model-tree-meta{font-size:.74rem;line-height:1.25;color:#516674;font-weight:400;margin-top:3px}
+.model-tree-item.selected{background:#e8f0f3;border-color:#587889}.model-tree-item:focus-visible{outline:2px solid #315d70;outline-offset:1px}
+#mesh-diagnostics{margin-top:10px;border-top:1px solid #dae2e5;padding-top:8px;min-width:0}#mesh-diagnostics h3{margin:0 0 6px;font-size:.92rem}
+.resource-line{display:flex;justify-content:space-between;align-items:baseline;gap:3px 9px;flex-wrap:wrap;font-size:.8rem;color:#526a78}.resource-line strong{font-size:.92rem;color:#243b49}
+.resource-meter{height:8px;border-radius:4px;background:#dce7e9;overflow:hidden;margin:5px 0 9px}.resource-meter span{display:block;height:100%;border-radius:4px;background:#43836e}.resource-meter span.warn{background:#c48436}.resource-meter span.danger{background:#b82f38}
+.mesh-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:5px}.mesh-kpis>div{background:#f2f5f6;border:1px solid #e0e6e9;border-radius:5px;padding:6px;min-width:0}.mesh-kpis span{font-size:.72rem;color:#526a78;display:block}.mesh-kpis strong{font-size:.88rem;display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#mesh-quality-details{font-size:.81rem}#mesh-quality-regions table{white-space:nowrap}#mesh-cell-info:empty{display:none}.scene-options select{max-width:100%}.mesh-quality-cell{cursor:crosshair}
+.analysis-panel{margin-top:12px;min-width:0;padding:15px}.analysis-actions{display:flex;align-items:end;gap:8px;flex-wrap:wrap}.analysis-actions label{flex:0 1 180px;min-width:120px}.analysis-actions button{min-height:44px}.analysis-select{max-width:360px}.analysis-plot{max-width:900px;min-width:0}.analysis-plot svg,.measurement-chart svg{width:100%;height:auto;max-width:760px;display:block;border:1px solid #d5e0e4;border-radius:6px;background:#fcfcfa}.analysis-plot svg{max-width:900px}
+#convergence-table table{min-width:max-content;font-variant-numeric:tabular-nums}#convergence-table th{max-width:200px;white-space:normal}#convergence-table td{white-space:nowrap;text-align:right}#convergence-status:empty{display:none}
+#measurement-panel{min-width:0;overflow-wrap:anywhere}#measurement-panel .row{align-items:end}#measurement-panel .row label{min-width:0;flex:1 1 145px}#measurement-panel input,#measurement-panel select{min-width:0;max-width:100%}#measurement-panel .table-scroll{max-width:100%}#measurement-panel button{min-height:44px}
+@media(max-width:720px){.recovery-panel{padding:8px 10px}.recovery-panel .recovery-actions{width:100%}.recovery-panel .recovery-actions button{flex:1 1 120px}.analysis-panel{padding:10px}.analysis-actions label{flex:1 1 120px}.analysis-actions button{flex:1 1 100%}.mesh-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
