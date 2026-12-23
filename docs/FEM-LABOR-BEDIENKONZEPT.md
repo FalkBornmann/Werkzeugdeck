@@ -1,6 +1,6 @@
-# FEM-Labor 2D – Bedienvorschau
+# FEM-Labor 2D – Bedienkonzept
 
-Ziel: Das bestehende FEM-Werkzeug einfacher und prüfbarer bedienen, ohne zusätzliche Physikmodule oder Änderungen des Projektformats. Der veröffentlichte Hauptstand bleibt bis zur Freigabe unverändert.
+Ziel: Das bestehende FEM-Werkzeug einfacher und prüfbarer bedienen, ohne zusätzliche Physikmodule oder Änderungen des Projektformats. Die freigegebene Bedienvorschau bildet die Grundlage der Überarbeitung.
 
 ## Bedienablauf
 
@@ -19,12 +19,21 @@ Ziel: Das bestehende FEM-Werkzeug einfacher und prüfbarer bedienen, ohne zusät
 | Neue Wärmeleitungswand | k = 2 W/(m K), 100 mm, 100/20 °C: 60 °C in der Mitte und 1600 W/m² | Keine Strahlung/Kopplung |
 | Wärmeübergang, bestehend | h = 25 W/(m² K), Umgebung 20 °C, Oberflächentemperatur 55,56 °C; 888,89 W/m² | Konstantes h |
 | Neue Zugplatte mit Bohrung | Aluminium-ähnlich, 100 × 60 × 10 mm, Bohrung Ø10 mm, links eingespannt, rechts 1 MPa. 600 N Kraft und entsprechende Reaktion, Spannungsüberhöhung nahe Loch. Probe 1 mm außerhalb der theoretischen Bohrung mit zusätzlicher Netzstufe verglichen. | Endliche Platte, nicht die unendliche Kirsch-Lösung |
-| Laminare Kanalströmung, bestehend | Geschwindigkeitsprofil und Volumenstrom | Für reale Umströmung, Kavität und zeitabhängige Wirbel zusätzlich Netz- und Zeitstudie |
+| Neuer Kanal – Re 100 | L = 100 mm, H = 20 mm, Tiefe 10 mm; mittlere Einlassgeschwindigkeit 0,075 m/s, Scheitelwert 0,1125 m/s, Volumenstrom 15 ml/s, theoretischer Druckverlust 0,00405 Pa | Voll entwickelte ebene Strömung; keine Einlaufstrecke |
+| Neue Zylinderumströmung – Re 20 | Zylinder-Ø 6 mm, mittlere Einlassgeschwindigkeit 0,05 m/s; Ein-/Auslassbilanz, örtliche Netzverfeinerung | Kein validierter Kraftbenchmark; Netz- und Gebietsgrößenstudie |
+| Langsame Kanalströmung, langsame Hindernisumströmung, Kavität und zeitabhängiger Zylinder, bestehend | Geschwindigkeitsprofil, Volumenstrom bzw. qualitative Strömungsstrukturen | Für Umströmung, Kavität und zeitabhängige Wirbel Netz- und Zeitstudie |
 
-Bestehende IDs und Geometrien für die Regressionsreferenzen bleiben unverändert. Drei neue Beispiele mit analytischen bzw. unabhängigen physikalischen Kontrollen; alle übrigen Modulgrenzen gelten weiterhin.
+Bestehende IDs und Geometrien für die Regressionsreferenzen bleiben unverändert. Fünf neue Beispiele mit analytischen bzw. unabhängigen physikalischen Kontrollen. Die CFD-Ressourcengrenze wurde auf 18.000 gekoppelte Freiheitsgrade erhöht. Ab mehr als 9.000 weist die Modellprüfung auf höheren Speicherbedarf und längere Rechenzeiten hin. Das Limit ist keine Genauigkeits- oder Konvergenzzusage. Die übrigen Modulgrenzen bleiben erhalten.
 
-## Abnahme vor Hauptveröffentlichung
+## Abnahme und Veröffentlichung
 
-- Benutzerfeedback zum tatsächlichen Arbeitsablauf der Vorschau, besonders zur Kanten-/Körperauswahl und Geometrietransformation.
+- Freigabe der Bedienvorschau; zusätzliche Regression gegen versehentlichen Wechsel bei offener Polygonkontur.
 - Modell-/Referenztests im gemeinsamen Build. Browserprüfung des Workflows (`scripts/check-fem-labor-workflow.cjs`), der bisherigen adaptiven/thermischen Funktionen, des erweiterten CFD-/Exportablaufs sowie Designprüfung bei Desktop- und Mobilbreite.
-- Keine Änderung der anderen Werkzeuge, keine neuen Dienste oder Repositories. Vorschau im bestehenden kostenlosen Cloudflare-Pages-Projekt; erst nach Freigabe in den Hauptstand übernehmen.
+- Keine Änderung der anderen Werkzeuge, keine neuen Dienste oder Repositories. Veröffentlichung im bestehenden kostenlosen Cloudflare-Pages-Projekt.
+
+## Prüfung der erhöhten CFD-Grenze
+
+- Referenzkanal mit 17.046 gekoppelten Freiheitsgraden (1.938 Knoten des Drucknetzes, 3.679 Dreiecke, kleinster Winkel ca. 32°), stationäres Stokes-Modell, Re = 0,5: 19,8 s beim lokalen Testlauf, relative Massenbilanzabweichung 2,05·10⁻¹¹, maximaler Geschwindigkeitsfehler an neun Proben 4,4·10⁻¹³ m/s. Ressourcenwarnung ohne Sperre.
+- Derselbe Kanal mit Navier–Stokes und Re = 100: 29,45 s im separaten lokalen Testlauf, relative Massenbilanzabweichung 7,40·10⁻¹², maximaler Geschwindigkeitsfehler 2,42·10⁻¹¹ m/s. Prozessspeicher (RSS) nach dem Lauf ca. 1,05 GB; insbesondere auf Mobilgeräten ist eine geringere Netzstufe sinnvoll.
+- Modell mit 23.807 Freiheitsgraden: Modellprüfung und Solver lehnen konsistent ab.
+- Insgesamt 119 Modell- und Repositorytests bestanden. Die numerische Referenz ist kein allgemeingültiger Leistungs- oder Genauigkeitsnachweis für große, nichtlineare oder zeitabhängige Modelle.

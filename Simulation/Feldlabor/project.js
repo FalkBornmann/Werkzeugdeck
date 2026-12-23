@@ -32,6 +32,23 @@ export function roundedRectangle(x,y,w,h,r){
   if(Math.hypot(out[0][0]-out.at(-1)[0],out[0][1]-out.at(-1)[1])<=tol)out.pop();return out;
 }
 export function example(kind='plate') {
+  if(kind==='channel-re100'){
+    // Fully developed plane Poiseuille flow. Re uses the mean inlet velocity
+    // and the full channel height (not the hydraulic diameter); x is the
+    // parabolic velocity profile's peak. Expected pressure drop: 4.05 mPa.
+    const p=example('channel');p.title='Laminare Kanalströmung – Re = 100';
+    p.units.velocity='m/s';p.regions[0].name='Luftkanal';p.regions[0].boundaries.flow[3].x=.1125;
+    p.flow.referenceKind='channel';p.flow.referenceSpeed='mean';return p;
+  }
+  if(kind==='obstacle-re20'){
+    // Confined 2D flow past a polygonal cylinder, D = 6 mm, H = 20 mm.
+    // Re uses the cylinder diameter and mean inlet velocity. This is not an
+    // unconfined cylinder benchmark; the wall blockage is 30 percent.
+    const p=example('obstacle');p.title='Zylinderumströmung im Kanal – Re = 20';
+    p.units.velocity='m/s';p.regions[0].name='Luftkanal';p.regions[0].boundaries.flow[3].x=.075;
+    p.regions[1].name='Zylinder Ø 6 mm (2D)';p.flow.referenceKind='obstacle';
+    p.flow.referenceBody='obstacle';p.flow.referenceSpeed='mean';return p;
+  }
   if(kind==='heat-plate'){
     const p=example('plate');p.mode='heat';p.title='Wärmeleitung durch eine Wand - 100 / 20 °C';p.regions[0].name='Wand';p.regions[0].k=2;p.refinement=2;return p;
   }
@@ -66,15 +83,15 @@ export function example(kind='plate') {
     p.regions.push(region('bore','Bohrung Ø 10 mm','void',bore));return p;
   }
   if(kind==='rounded-electrodes'){
-    const p=example('electrodes');p.title='Plattenkondensator mit Eckenradius 2 mm';
+    const p=example('electrodes');p.title='Abgerundete Leiter – 1 kV, Radius 2 mm';
     for(let i=1;i<p.regions.length;i++){const old=p.regions[i],r=region(old.id,old.name,old.role,roundedRectangle(old.points[0][0],old.points[0][1],.01,.02,.002));r.conductor={...old.conductor};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:r.conductor.potential}));p.regions[i]=r;}return p;
   }
   const outer=region('domain','Rechengebiet','domain',[[0,0],[.1,0],[.1,.06],[0,.06]]);
   outer.boundaries.heat[1]={type:'value',value:20};outer.boundaries.heat[3]={type:'value',value:100};
   outer.boundaries.electrostatic[1]={type:'value',value:0};outer.boundaries.electrostatic[3]={type:'value',value:100};
-  const p={format:FORMAT,version:4,units:{...defaultUnits},electrostatic:{outer:'insulated'},title:'Platte mit zwei Randwerten',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[],strategy:'legacy',adaptive:defaultAdaptiveSettings()},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes',analysis:'stationary',referenceKind:'auto',referenceLength:.01,referenceSpeed:'mean',duration:1,timeStep:.01,adaptive:true,ramp:0,initial:'rest'},regions:[outer]};
+  const p={format:FORMAT,version:4,units:{...defaultUnits},electrostatic:{outer:'insulated'},title:'Homogenes elektrisches Feld – 100 V',mode:'electrostatic',depth:.01,refinement:3,meshing:{mode:'quality',size:0,minAngle:20,local:[],strategy:'legacy',adaptive:defaultAdaptiveSettings()},edgeGroups:[],mechanics:{assumption:'plane-stress',order:2},flow:{density:1.2,viscosity:1.8e-5,model:'navier-stokes',analysis:'stationary',referenceKind:'auto',referenceLength:.01,referenceSpeed:'mean',duration:1,timeStep:.01,adaptive:true,ramp:0,initial:'rest'},regions:[outer]};
   if(kind==='inclusion') {
-    p.title='Dielektrischer Innenbereich';
+    p.title='Dielektrischer Einschluss – εr = 4';
     const r=region('insert','Innenmaterial','material',[[.035,.015],[.065,.015],[.065,.045],[.035,.045]]);r.epsilonR=4;r.k=10;p.regions.push(r);
   }
   if(kind==='convection') {
@@ -82,7 +99,7 @@ export function example(kind='plate') {
     outer.boundaries.heat[1]={type:'convection',value:25,ambient:20};
   }
   if(kind==='hole') {
-    p.title='Rechengebiet mit Ausschnitt';
+    p.title='Isolierender Ausschnitt im elektrischen Feld';
     p.regions.push(region('cutout','Ausschnitt','void',Array.from({length:24},(_,i)=>[.05+.012*Math.cos(2*Math.PI*i/24),.03+.012*Math.sin(2*Math.PI*i/24)])));
   }
   if(kind==='tension'){
@@ -90,12 +107,12 @@ export function example(kind='plate') {
     outer.boundaries.mechanics[3]={type:'roller-x',x:0,y:0,value:0};outer.boundaries.mechanics[0]={type:'roller-y',x:0,y:0,value:0};outer.boundaries.mechanics[1]={type:'traction',x:1e6,y:0,value:0};
   }
   if(kind==='channel'||kind==='obstacle'){
-    p.units.velocity='mm/s';p.units.viscosity='µPa·s';p.mode='flow';p.title=kind==='channel'?'Laminare Kanalströmung':'Langsame Umströmung eines Hindernisses';p.refinement=2;
+    p.units.velocity='mm/s';p.units.viscosity='µPa·s';p.mode='flow';p.title=kind==='channel'?'Laminare Kanalströmung – langsamer Referenzfall':'Zylinderumströmung – langsamer Referenzfall (Re < 1)';p.refinement=2;
     outer.points=[[0,0],[.1,0],[.1,.02],[0,.02]];
     outer.boundaries.flow[3]={type:'inlet',x:.002,y:0,value:0,profile:'parabolic'};outer.boundaries.flow[1]={type:'outlet',value:0,x:0,y:0,profile:'constant'};
     if(kind==='obstacle'){p.refinement=1;p.regions.push(region('obstacle','Festes Hindernis','void',Array.from({length:16},(_,i)=>[.04+.003*Math.cos(i*Math.PI/8),.01+.003*Math.sin(i*Math.PI/8)])));}
   }
-  if(kind==='electrodes'){p.title='Elektrode und Erdung im Luftgebiet';p.regions[0].points=[[0,0],[.12,0],[.12,.08],[0,.08]];outer.boundaries.electrostatic=outer.points.map(()=>insulated());for(const [id,x,V] of [['electrode',.03,1000],['ground',.08,0]]){const r=region(id,id==='ground'?'Erdung':'Elektrode','void',[[x,.03],[x+.01,.03],[x+.01,.05],[x,.05]]);r.conductor={kind:id==='ground'?'ground':'voltage',potential:V,charge:0};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:V}));p.regions.push(r);}}
+  if(kind==='electrodes'){p.title='Elektrode und Erdung – 1 kV';p.regions[0].points=[[0,0],[.12,0],[.12,.08],[0,.08]];outer.boundaries.electrostatic=outer.points.map(()=>insulated());for(const [id,x,V] of [['electrode',.03,1000],['ground',.08,0]]){const r=region(id,id==='ground'?'Erdung':'Elektrode','void',[[x,.03],[x+.01,.03],[x+.01,.05],[x,.05]]);r.conductor={kind:id==='ground'?'ground':'voltage',potential:V,charge:0};r.boundaries.electrostatic=r.points.map(()=>({type:'value',value:V}));p.regions.push(r);}}
   if(kind==='cavity'){p.units.length='m';p.units.viscosity='mPa·s';p.mode='flow';p.title='Deckelgetriebene Kavität – Re 1000';p.refinement=2;outer.points=[[0,0],[1,0],[1,1],[0,1]];outer.boundaries.flow=outer.points.map(()=>defaultBoundary('flow'));outer.boundaries.flow[2]={type:'inlet',x:1,y:0,value:0,profile:'constant'};p.flow={...p.flow,density:1,viscosity:.001,referenceKind:'custom',referenceLength:1};}
   if(kind==='vortex'){const base=example('obstacle');base.title='Zeitabhängige Hindernisumströmung – Re 100';base.regions[0].boundaries.flow[3].x=.375;base.regions[1].points=base.regions[1].points.map(([x,y])=>[x,y-.0003]);base.flow={...base.flow,analysis:'transient',duration:.3,timeStep:.002,ramp:.03};return base;}
   p.visualization=defaultVisualization();return p;

@@ -44,6 +44,36 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json
     console.log('Mesh/results: automatic stage transition, scoped visibility, adaptive results passed.');
     await page.setViewportSize({width:390,height:844});for(const name of ['geometry','boundary','mesh','results']){await chooseStage(name);await assertVisibility(name);await $('#scene').scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,`Mobile overflow in ${name}`);await page.screenshot({path:path.join(out,'workflow-'+name+'-390.png')});}
     await page.setViewportSize({width:1440,height:1000});await chooseStage('geometry');await $('#mode').selectOption('flow');assert.equal(await $('#shape-role option[value="electrode"]').evaluate(o=>o.disabled&&o.hidden),true);assert.equal(await $('#shape-role option[value="ground"]').evaluate(o=>o.disabled&&o.hidden),true);assert.equal(await $('#shape-role option[value="material"]').evaluate(o=>o.disabled&&o.hidden),true);await $('#mode').selectOption('heat');assert.equal(await $('#shape-role option[value="material"]').evaluate(o=>o.disabled&&o.hidden),false);assert.equal(await $('#shape-role option[value="electrode"]').evaluate(o=>o.disabled&&o.hidden),true);await $('#new-project').click();assert.equal(await $('#region-list button').count(),1);assert.equal(await stage(),'geometry');await assertVisibility('geometry');
-    assert.deepEqual(errors,[]);console.log('PASS: workflow stages, draft locks and discard, contour transform, conductor assignment, form filtering, mesh and solution, export visibility, and 390px mobile layout.');
+    // Keep an unfinished drawing intact until the user explicitly discards it.
+    const draftPoints=$('#scene circle[r="4"][fill="#c54f1d"]');
+    const beginPolygon=async()=>{
+      await chooseStage('geometry');await $('[data-tool="polygon"]').click();
+      await $('#scene').scrollIntoViewIfNeeded();
+      for(const [x,y] of [[340,260],[440,275],[410,335]]){
+        const pos=await $('#scene').evaluate((svg,[x,y])=>{const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM());return {x:p.x,y:p.y};},[x,y]);
+        await page.mouse.click(pos.x,pos.y);
+      }
+      assert.equal(await draftPoints.count(),3);assert.equal(await $('#finish-polygon').isDisabled(),false);
+    };
+    const assertPolygonBlocked=async(title,count,mode)=>{
+      assert.match(await $('#status').innerText(),/Kontur.*(?:schlie|verwerfen|Escape)/i);
+      assert.equal(await $('#project-title').inputValue(),title);assert.equal(await $('#region-list button').count(),count);assert.equal(await $('#mode').inputValue(),mode);
+      assert.equal(await draftPoints.count(),3);assert.equal(await $('[data-tool="polygon"]').getAttribute('aria-pressed'),'true');
+    };
+    const assertDrawingReset=async()=>{
+      assert.equal(await draftPoints.count(),0);assert.equal(await $('#finish-polygon').isDisabled(),true);assert.equal(await $('[data-tool="select"]').getAttribute('aria-pressed'),'true');assert.equal(await $('#run').isDisabled(),false);
+    };
+    await load('parallel-plates');const originalTitle=await $('#project-title').inputValue(),originalCount=await $('#region-list button').count();
+    await beginPolygon();
+    await $('[data-stage="boundary"]').click();assert.equal(await stage(),'geometry');await assertPolygonBlocked(originalTitle,originalCount,'electrostatic');
+    await $('#mode').selectOption('heat');await assertPolygonBlocked(originalTitle,originalCount,'electrostatic');
+    await $('#undo').click();await assertPolygonBlocked(originalTitle,originalCount,'electrostatic');
+    await $('#example').selectOption('channel-re100');await $('#load-example').click();await assertPolygonBlocked(originalTitle,originalCount,'electrostatic');
+    await $('#new-project').click();await assertPolygonBlocked(originalTitle,originalCount,'electrostatic');
+    await $('#scene').press('Escape');assert.equal(await draftPoints.count(),0);await load('channel-re100');assert.equal(await $('#mode').inputValue(),'flow');assert.match(await $('#project-title').inputValue(),/Re\s*=\s*100/);assert.match(await $('#example-context').innerText(),/Re\s*=\s*100/);await assertDrawingReset();
+    await $('#run').click();await page.waitForFunction(()=>!document.querySelector('#run').disabled,null,{timeout:180000});assert.match(await $('#status').innerText(),/Berechnung abgeschlossen|Verfeinerung beendet/);assert.equal(await stage(),'results');
+    await load('heat-plate');assert.equal(await $('#mode').inputValue(),'heat');await load('obstacle-re20');assert.equal(await $('#mode').inputValue(),'flow');assert.match(await $('#project-title').inputValue(),/Re\s*=\s*20/);assert.match(await $('#example-context').innerText(),/Re\s*=\s*20/);assert.equal(await $('#region-list button').count(),2);
+    const flowTitle=await $('#project-title').inputValue();await beginPolygon();await $('#new-project').click();await assertPolygonBlocked(flowTitle,2,'flow');await $('#scene').press('Escape');await $('#new-project').click();assert.notEqual(await $('#project-title').inputValue(),flowTitle);assert.equal(await $('#mode').inputValue(),'flow');assert.equal(await $('#region-list button').count(),1);assert.equal(await stage(),'geometry');await assertDrawingReset();
+    assert.deepEqual(errors,[]);console.log('PASS: workflow stages, draft locks and discard, contour transform, conductor assignment, form filtering, mesh and solution, export visibility, 390px mobile layout, unfinished polygons and CFD presets.');
   }finally{await browser?.close();await new Promise(resolve=>server.close(resolve));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

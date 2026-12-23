@@ -6,6 +6,47 @@ import {runFieldJob} from '../Simulation/Feldlabor/worker.js';
 
 const near=(actual,expected,tol,label='')=>assert.ok(Math.abs(actual-expected)<=tol,`${label}: ${actual} != ${expected} (+/- ${tol})`);
 
+const flowQuality=r=>{
+  assert.ok(r.mesh.minAngle>=8);
+  // The default teaching examples should remain quick to run; this is not
+  // the CFD solver's hard resource limit.
+  assert.ok(2*r.velocityPoints.length+r.mesh.points.length<=3000);
+  assert.ok(r.relativeResidual<2e-6);assert.ok(r.balanceRelative<1e-6);
+};
+
+test('channel-re100: fully developed 2D Poiseuille flow, analytical velocity and pressure',()=>{
+  const p=readProject(JSON.stringify(example('channel-re100'))),r=solve(p);
+  assert.equal(p.mode,'flow');assert.equal(p.units.velocity,'m/s');assert.equal(p.flow.analysis,'stationary');assert.equal(p.flow.model,'navier-stokes');
+  assert.equal(p.flow.referenceKind,'channel');assert.equal(p.flow.referenceSpeed,'mean');
+  const H=.02,L=.1,U=.1125,mu=p.flow.viscosity;
+  assert.equal(p.regions[0].boundaries.flow[3].profile,'parabolic');near(p.regions[0].boundaries.flow[3].x,U,1e-12);
+  near(r.reynolds,100,1e-9);near(r.reference.length,H,1e-12);near(r.reference.speed,.075,1e-12);
+  for(const x of [.025,.05,.075])for(const y of [.004,.01,.016]){
+    const at=probe(r,[x,y]);
+    near(at.field.vector[0],4*U*y*(H-y)/H**2,1e-7,'velocity x');near(at.field.vector[1],0,1e-7,'velocity y');
+    near(at.value,8*mu*U*(L-x)/H**2,1e-8,'pressure');
+  }
+  near(r.inflow,2/3*U*H*p.depth,1e-10,'volume inflow');near(r.outflow,r.inflow,1e-10,'volume outflow');
+  flowQuality(r);
+});
+
+test('obstacle-re20: confined 2D cylinder with no slip, flow balance and local acceleration',()=>{
+  const p=readProject(JSON.stringify(example('obstacle-re20'))),r=solve(p),body=p.regions[1];
+  assert.equal(p.mode,'flow');assert.equal(p.units.velocity,'m/s');assert.equal(p.flow.analysis,'stationary');assert.equal(p.flow.model,'navier-stokes');
+  assert.equal(p.flow.referenceKind,'obstacle');assert.equal(p.flow.referenceBody,'obstacle');assert.equal(p.flow.referenceSpeed,'mean');
+  assert.equal(body.role,'void');assert.ok(body.points.every(([x,y])=>Math.abs(Math.hypot(x-.04,y-.01)-.003)<1e-12));
+  assert.ok(body.boundaries.flow.every(b=>b.type==='wall'));
+  assert.equal(p.regions[0].boundaries.flow[3].profile,'parabolic');near(p.regions[0].boundaries.flow[3].x,.075,1e-12);
+  near(r.reynolds,20,1e-9);near(r.reference.length,.006,1e-12);near(r.reference.speed,.05,1e-12);
+  near(r.inflow,1e-5,1e-10);near(r.outflow,r.inflow,1e-10);
+  assert.equal(probe(r,[.04,.01]),null);assert.ok(r.speedMax>.075,'local acceleration around the cylinder');
+  for(const point of body.points){const at=probe(r,point);assert.ok(at);near(at.field.indicator,0,1e-8,'no slip');}
+  // The domain is finite, with 30% blockage. These are engineering sanity
+  // bounds, not experimental or analytical reference values for drag/pressure.
+  const drop=probe(r,[.025,.01]).value-probe(r,[.075,.01]).value;
+  assert.ok(drop>.004&&drop<.007,'plausible pressure loss');flowQuality(r);
+});
+
 test('heat-plate: one-dimensional wall has known midpoint and heat flux',()=>{
   const p=readProject(JSON.stringify(example('heat-plate'))),r=solve(p),at=probe(r,[.05,.03]);
   assert.equal(p.mode,'heat');assert.equal(p.regions[0].k,2);near(at.value,60,1e-6,'midpoint');near(at.field.vector[0],1600,1e-4,'heat flux x');near(at.field.vector[1],0,1e-4,'heat flux y');assert.ok(r.balanceRelative<1e-8);

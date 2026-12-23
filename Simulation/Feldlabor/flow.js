@@ -3,12 +3,16 @@ import {meshProject,signedArea,bounds} from './geometry.js';
 import {matrix,add,reduceSystem,gmres,triangle,multiply,norm,blockPreconditioner} from './linalg.js';
 import {quadrature,quadraticBasis} from './elements.js';
 export {quadraticBasis} from './elements.js';
+// Coupled P2/P1 unknowns (velocity components and pressure), before elimination of boundary conditions.
+export const FLOW_DOF_LIMIT=18000;
+export const FLOW_DOF_NOTICE=9000;
 export function solveFlow(p,progress=()=>{}){
   if(p.regions.some(r=>r.role==='material'))throw new Error('Strömung: Innenmaterialien bitte in Ausschnitte umstellen. Ausschnitte sind undurchströmte Hindernisse.');
   progress('Taylor-Hood-Strömungsnetz erzeugen');const mesh=meshProject(p),np=mesh.points.length,velocityPoints=mesh.points.map(pt=>pt.slice()),mids=new Map(),key=(a,b)=>a<b?`${a}:${b}`:`${b}:${a}`;
   const mid=(a,b)=>{const k=key(a,b);if(!mids.has(k)){mids.set(k,velocityPoints.length);velocityPoints.push([(mesh.points[a][0]+mesh.points[b][0])/2,(mesh.points[a][1]+mesh.points[b][1])/2]);}return mids.get(k);};
   const velocityCells=mesh.triangles.map(t=>{const [a,b,c]=t.nodes;return [a,b,c,mid(a,b),mid(b,c),mid(c,a)];}),nv=velocityPoints.length,offset=2*nv,size=offset+np;
-  if(size>9000)throw new Error('Strömung: diese Netzstufe überschreitet 9.000 Freiheitsgrade. Größere Elementgröße oder einfachere Kontur wählen.');
+  if(size>FLOW_DOF_LIMIT)throw new Error(`Strömung: diese Netzstufe benötigt ${size} gekoppelte Freiheitsgrade und überschreitet die Grenze von ${FLOW_DOF_LIMIT.toLocaleString('de-DE')}. Größere Elementgröße oder einfachere Kontur wählen.`);
+  if(size>FLOW_DOF_NOTICE)progress(`Großes Strömungsmodell (${size} Freiheitsgrade): längere Rechenzeit und höherer Speicherbedarf möglich.`);
   const regions=new Map(p.regions.map(r=>[r.id,r])),L=mesh.scale,mu=p.flow.viscosity,rho=p.flow.density,bcList=mesh.boundaries.map(e=>({...e,bc:regions.get(e.region).boundaries.flow[e.edge]})),outlets=bcList.filter(e=>e.bc.type==='outlet'),pressureReference=outlets[0]?.bc.value||0;
   const inletSpeed=Math.max(0,...bcList.filter(e=>e.bc.type==='inlet').map(e=>Math.hypot(e.bc.x,e.bc.y))),pressureRange=Math.max(0,...outlets.map(e=>Math.abs(e.bc.value-pressureReference))),U=Math.max(inletSpeed,pressureRange*L/mu,1e-6),P=mu*U/L,Re=rho*U*L/mu;
   const referenceBefore=flowReference(p);const inletRe=referenceBefore.reynolds,limit=1;
